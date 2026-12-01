@@ -1,6 +1,6 @@
 # crc: specification
 
-**Status:** draft
+**Status:** frozen for 0.5.0
 **Version:** 0.5.0
 **Language:** VHDL-2008
 

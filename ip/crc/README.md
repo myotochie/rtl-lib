@@ -41,12 +41,22 @@ python scripts/run_sim.py crc
 python scripts/mutation_check.py crc
 ```
 
-Synthesis (Vivado 2023.1, cmd after `settings64.bat`):
+Synthesis and netlist check (Vivado 2023.1, cmd after `settings64.bat`):
 
 ```
-vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_crc.tcl -tclargs CRC-32/ISO-HDLC 32 4.0
+python scripts/vivado_crc.py synth     # results/synth_summary.txt
+python scripts/vivado_crc.py netlist   # results/netlist_summary.txt
 ```
+
+| Algorithm | `DATA_WIDTH` | LUT | FF | Timing |
+|---|---|---|---|---|
+| CRC-32/ISO-HDLC | 8 | 67 | 32 | MET at 4.0 ns (295.8 MHz) |
+| CRC-16/IBM-3740 | 16 | 31 | 16 | MET at 4.0 ns (285.6 MHz) |
+| CRC-32/ISO-HDLC | 32 | 146 | 32 | MET at 6.0 ns (169.5 MHz) |
+| CRC-64/XZ | 64 | 405 | 64 | MET at 5.5 ns (186.9 MHz) |
+
+`xc7z010clg400-1`, out of context, see `results/synth_summary.txt`.
 
 ## Status
 
-Simulation: 39 configurations and 10 illegal values. Mutation check: 18 of 18 caught. Formal: not yet (see SPEC section 10).
+Simulation: 39 configurations and 10 illegal values. Mutation check: 18 of 18 caught. Post-synthesis netlist: 8 parameter sets match the model. Formal: not yet (see SPEC section 10).

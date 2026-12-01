@@ -14,10 +14,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `sync_fifo` | v0.1 | VHDL | simulated, 3 configurations | `sim_summary.txt`, `synth_summary.txt` | 0.2.0 |
 | `async_fifo` | v0.3 | VHDL | simulated, 24 clock/phase configurations, 10 mutants | `sim_summary.txt`, `mutation_summary.txt`, `synth_summary.txt` | 0.3.0 |
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
-| `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt` | in progress (0.5.0 not released) |
+| `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
 
-Current release: `v0.4.0` (adds `uart`: transmitter, receiver and top level, with specification, testbench, mutation check, receiver model and synthesis results).
-In progress: `crc` (synthesis results pending). Next: formal proofs of the FIFOs and of `uart`.
+Current release: `v0.5.0` (adds `crc`: Rocksoft-model CRC engine, 3 to 64 bits, 1 to 64 data bits per cycle, with specification, testbench, mutation check, reference model, netlist check and synthesis results).
+Next: formal proofs of the FIFOs, `uart` and `crc`.
 
 ## Repository layout
 
@@ -58,6 +58,7 @@ Synthesis results come from Vivado 2023.1 (out of context, `xc7z010clg400-1`):
 ```
 vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_async.tcl -tclargs 32 1024 2
 vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_uart.tcl -tclargs uart 100000000 115200 8 0 1
+python scripts/vivado_crc.py synth
 ```
 
 ## Starting a new IP
