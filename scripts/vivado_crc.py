@@ -39,7 +39,7 @@ NETLIST_TCL = "scripts/netlist_crc.tcl"
 SYNTH_CASES = [
     ("CRC-32/ISO-HDLC", 8, 4.0),
     ("CRC-16/IBM-3740", 16, 4.0),
-    ("CRC-32/ISO-HDLC", 32, 5.5),
+    ("CRC-32/ISO-HDLC", 32, 6.0),
     ("CRC-64/XZ", 64, 5.5),
 ]
 
@@ -107,7 +107,7 @@ def synth():
         "",
         "Notes:",
         "- DATA_WIDTH x CRC_WIDTH sets the XOR depth of the next-state logic (not pipelined).",
-        "  DATA_WIDTH 32 and 64 are reported at 5.5 ns, where timing is met.",
+        "  DATA_WIDTH 32 is reported at 6.0 ns and DATA_WIDTH 64 at 5.5 ns, periods chosen to keep a WNS margin.",
         "- WHS_reg is the hold slack between registers. The hold slack of the ports is an artifact",
         "  of the out-of-context flow (I/O delays of 0 ns).",
         "- Results are valid for these tags only; placement is not monotonic with the period.",

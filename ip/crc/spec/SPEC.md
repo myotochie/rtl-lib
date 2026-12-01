@@ -87,11 +87,11 @@ Alternatives discarded:
 
 ## 8. Target metrics
 
-Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns, command `vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_crc.tcl -tclargs <ALGORITHM> <DATA_WIDTH> <PERIOD_NS>`. Results are reported as `TIMING=MET` at a chosen period.
+Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns. `python scripts/vivado_crc.py synth` runs `vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_crc.tcl -tclargs <ALGORITHM> <DATA_WIDTH> <PERIOD_NS>` for each reported case and writes `results/synth_summary.txt`. Results are reported as `TIMING=MET` at a chosen period.
 
 | Metric | Target | Measured | Script |
 |---|---|---|---|
-| Area and fmax | to be measured | see `results/synth_summary.txt` | `scripts/synth_vivado_crc.tcl` |
+| Area and fmax | `TIMING=MET` at 4.0 ns for `DATA_WIDTH` up to 16 | see `results/synth_summary.txt` | `scripts/vivado_crc.py synth` |
 | Latency | 1 cycle from word to `crc_o` | 1 cycle (testbench) | `scripts/run_sim.py crc` |
 | Throughput | `DATA_WIDTH` bits per cycle, no stall | `DATA_WIDTH` bits per cycle (testbench) | `scripts/run_sim.py crc` |
 
@@ -108,9 +108,10 @@ Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023
 | Generics | 39 configurations: 16 algorithms at `DATA_WIDTH` 8 and one of 1, 5, 12, 16, 24, 32, 64, CRC-32 at 1, 5, 16, 32, 64, lower-case hexadecimal | |
 | Illegal generics | 10 illegal values, each must stop with the expected message | |
 | Testbench quality | Mutation check, 18 injected bugs, all must be caught (`scripts/mutation_check.py crc`) | |
+| Synthesized netlist | `scripts/vivado_crc.py netlist`: for 8 parameter sets, the `INIT` property of every register bit equals `INIT`, and an xsim simulation of the post-synthesis netlist matches the Python model after reset, `clear_i` and two messages. Shows that Vivado reads the `POLY`, `INIT` and `XOROUT` strings as GHDL does | `INIT` FFFFFFFF, 01, A5, B704CE; `XOROUT` 5A3C with `REFOUT` false; `DATA_WIDTH` 8, 16, 32, 64 |
 | Formal | Documented exception, see section 10 | |
 
-Reproduction: `python ip/crc/model/crc_model.py`, `python scripts/run_sim.py crc`, `python scripts/mutation_check.py crc`.
+Reproduction: `python ip/crc/model/crc_model.py`, `python scripts/run_sim.py crc`, `python scripts/mutation_check.py crc`, and in cmd after `settings64.bat`, `python scripts/vivado_crc.py netlist` (`results/netlist_summary.txt`).
 
 ## 10. Limits
 

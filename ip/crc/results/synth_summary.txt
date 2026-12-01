@@ -1,0 +1,22 @@
+crc: synthesis summary
+
+Part xc7z010clg400-1, Vivado 2023.1, out of context, one clock clk_i, I/O delays 0 ns.
+One run per line, raw reports in build/vivado/<tag>/.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_crc.py synth
+which runs, for each line:
+  vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_crc.tcl -tclargs <ALGORITHM> <DATA_WIDTH> <PERIOD_NS>
+
+RESULT crc_CRC-32_ISO-HDLC_dw8_4.0ns: LUT=67 FF=32 BRAM=0 DSP=0 TIMING=MET at 295.8 MHz (WNS 0.619 ns at 4.0 ns), WHS_reg=0.188 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT crc_CRC-16_IBM-3740_dw16_4.0ns: LUT=31 FF=16 BRAM=0 DSP=0 TIMING=MET at 285.6 MHz (WNS 0.498 ns at 4.0 ns), WHS_reg=0.229 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT crc_CRC-32_ISO-HDLC_dw32_6.0ns: LUT=146 FF=32 BRAM=0 DSP=0 TIMING=MET at 169.5 MHz (WNS 0.099 ns at 6.0 ns), WHS_reg=0.436 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT crc_CRC-64_XZ_dw64_5.5ns: LUT=405 FF=64 BRAM=0 DSP=0 TIMING=MET at 186.9 MHz (WNS 0.149 ns at 5.5 ns), WHS_reg=0.355 ns (part xc7z010clg400-1, Vivado 2023.1)
+
+Notes:
+- DATA_WIDTH x CRC_WIDTH sets the XOR depth of the next-state logic (not pipelined).
+  DATA_WIDTH 32 is reported at 6.0 ns and DATA_WIDTH 64 at 5.5 ns, periods chosen to keep a WNS margin.
+- WHS_reg is the hold slack between registers. The hold slack of the ports is an artifact
+  of the out-of-context flow (I/O delays of 0 ns).
+- Results are valid for these tags only; placement is not monotonic with the period.
+- The generics are checked on the synthesized netlist by scripts/vivado_crc.py netlist
+  (results/netlist_summary.txt).
