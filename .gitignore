@@ -16,6 +16,7 @@ xsim.dir/
 *.jou
 *.log
 *.str
+tight_setup_hold_pins.txt
 
 # Python
 __pycache__/
