@@ -1,0 +1,72 @@
+crc: post-synthesis netlist check
+
+Checks that Vivado 2023.1 reads the POLY, INIT and XOROUT string generics as GHDL does.
+For each parameter set: synthesis (xc7z010clg400-1, out of context) and opt_design,
+INIT property of every state_reg bit compared with INIT, then xsim simulation of the
+functional netlist (write_verilog -mode funcsim) against ip/crc/model/crc_model.py:
+crc_o after reset, after a message, after clear_i, after a second message.
+The FDRE/FDSE type is listed for information: Vivado may put the synchronous reset
+value of a bit in the D-input LUT and use an FDRE for a bit that resets to 1.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_crc.py netlist
+
+CRC-32/ISO-HDLC CRC_WIDTH=32 DATA_WIDTH=8 POLY=04C11DB7 INIT=FFFFFFFF XOROUT=FFFFFFFF REFIN=true REFOUT=true: PASS
+  INIT property of state_reg: matches INIT (32 bits; FDRE on bits [0])
+  message 1 is "123456789", catalogue check value CBF43926
+  ok reset: crc_o=00000000
+  ok message 1: crc_o=cbf43926
+  ok clear: crc_o=00000000
+  ok message 2: crc_o=24dd59aa
+
+CRC-8 INIT=01 CRC_WIDTH=8 DATA_WIDTH=8 POLY=07 INIT=01 XOROUT=00 REFIN=false REFOUT=false: PASS
+  INIT property of state_reg: matches INIT (8 bits; FDRE on bits [0, 1, 2, 3, 4, 5, 6, 7])
+  ok reset: crc_o=01
+  ok message 1: crc_o=8d
+  ok clear: crc_o=01
+  ok message 2: crc_o=3a
+
+CRC-8 INIT=A5 CRC_WIDTH=8 DATA_WIDTH=8 POLY=07 INIT=A5 XOROUT=00 REFIN=false REFOUT=false: PASS
+  INIT property of state_reg: matches INIT (8 bits; FDRE on bits [0, 1, 3, 4, 6])
+  ok reset: crc_o=a5
+  ok message 1: crc_o=57
+  ok clear: crc_o=a5
+  ok message 2: crc_o=35
+
+CRC-24/OPENPGP CRC_WIDTH=24 DATA_WIDTH=8 POLY=864CFB INIT=B704CE XOROUT=000000 REFIN=false REFOUT=false: PASS
+  INIT property of state_reg: matches INIT (24 bits; FDRE on bits [0, 4, 5, 8, 9, 11, 12, 13, 14, 15, 19, 22])
+  message 1 is "123456789", catalogue check value 21CF02
+  ok reset: crc_o=b704ce
+  ok message 1: crc_o=21cf02
+  ok clear: crc_o=b704ce
+  ok message 2: crc_o=a4d8eb
+
+CRC-32/BZIP2 CRC_WIDTH=32 DATA_WIDTH=8 POLY=04C11DB7 INIT=FFFFFFFF XOROUT=FFFFFFFF REFIN=false REFOUT=false: PASS
+  INIT property of state_reg: matches INIT (32 bits; FDRE on bits [0])
+  message 1 is "123456789", catalogue check value FC891918
+  ok reset: crc_o=00000000
+  ok message 1: crc_o=fc891918
+  ok clear: crc_o=00000000
+  ok message 2: crc_o=b98db8ef
+
+CRC-16 XOROUT=5A3C CRC_WIDTH=16 DATA_WIDTH=16 POLY=8005 INIT=0000 XOROUT=5A3C REFIN=true REFOUT=false: PASS
+  INIT property of state_reg: matches INIT (16 bits; FDRE on bits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+  ok reset: crc_o=5a3c
+  ok message 1: crc_o=6009
+  ok clear: crc_o=5a3c
+  ok message 2: crc_o=fe5f
+
+CRC-32/ISO-HDLC CRC_WIDTH=32 DATA_WIDTH=32 POLY=04C11DB7 INIT=FFFFFFFF XOROUT=FFFFFFFF REFIN=true REFOUT=true: PASS
+  INIT property of state_reg: matches INIT (32 bits; FDRE on bits [0])
+  ok reset: crc_o=00000000
+  ok message 1: crc_o=807debd9
+  ok clear: crc_o=00000000
+  ok message 2: crc_o=ff2a2a95
+
+CRC-64/XZ CRC_WIDTH=64 DATA_WIDTH=64 POLY=42F0E1EBA9EA3693 INIT=FFFFFFFFFFFFFFFF XOROUT=FFFFFFFFFFFFFFFF REFIN=true REFOUT=true: PASS
+  INIT property of state_reg: matches INIT (64 bits; FDRE on bits [0])
+  ok reset: crc_o=0000000000000000
+  ok message 1: crc_o=1020d4e1497d161d
+  ok clear: crc_o=0000000000000000
+  ok message 2: crc_o=81fb38a2e395e3fd
+
+8 parameter sets: ALL PASSED
