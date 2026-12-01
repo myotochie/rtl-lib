@@ -11,13 +11,11 @@ obj_dir/
 xsim.dir/
 *.pb
 
-# Vivado
+# Vivado (any journal, log or strategy file, wherever the tool was started)
 .Xil/
-vivado*.jou
-vivado*.log
-vivado*.str
-*.backup.jou
-*.backup.log
+*.jou
+*.log
+*.str
 
 # Python
 __pycache__/
