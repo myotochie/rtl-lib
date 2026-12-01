@@ -17,13 +17,18 @@ if {[llength $argv] < 2} {
 }
 lassign $argv algo dw period
 if {$period eq ""} { set period 4.0 }
+# Normalized so that "4" and "4.0" give the same tag and output directory.
+if {![string is double -strict $period] || $period <= 0} {
+    puts "PERIOD_NS must be a positive number, got '$period'"
+    exit 1
+}
+set period [expr {double($period)}]
 
 # name {CRC_WIDTH POLY INIT XOROUT REFIN REFOUT}
 set table {
     CRC-32/ISO-HDLC  {32 04C11DB7 FFFFFFFF FFFFFFFF true true}
     CRC-16/IBM-3740  {16 1021 FFFF 0000 false false}
     CRC-8/SMBUS      {8 07 00 00 false false}
-    CRC-8/INIT01-TEST {8 07 01 00 false false}
     CRC-64/XZ        {64 42F0E1EBA9EA3693 FFFFFFFFFFFFFFFF FFFFFFFFFFFFFFFF true true}
 }
 if {![dict exists $table $algo]} {
@@ -89,15 +94,6 @@ if {$wns eq "n/a"} {
     set fmax [format %.1f [expr {1000.0 / ($period - $wns)}]]
     set flag [expr {$wns >= 0 ? "MET" : "VIOLATED"}]
 }
-
-# Diagnostic: reset polarity of the CRC register. INIT bits at 1 give FDSE, bits at 0 give FDRE.
-set fdre_names {}
-foreach c [get_cells -hierarchical -quiet -filter {REF_NAME == FDRE}] {
-    lappend fdre_names [get_property NAME $c]
-}
-set n_fdre [llength $fdre_names]
-set n_fdse [llength [get_cells -hierarchical -quiet -filter {REF_NAME == FDSE}]]
-puts "DIAG $tag: FDRE=$n_fdre FDSE=$n_fdse FDRE_CELLS=$fdre_names"
 
 puts ""
 puts "RESULT $tag: LUT=$lut FF=$ff BRAM=$bram DSP=$dsp TIMING=$flag at $fmax MHz (WNS $wns ns at $period ns), WHS_reg=$whs ns (part $part, Vivado [version -short])"
