@@ -14,9 +14,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `sync_fifo` | v0.1 | VHDL | simulated, 3 configurations | `sim_summary.txt`, `synth_summary.txt` | 0.2.0 |
 | `async_fifo` | v0.3 | VHDL | simulated, 24 clock/phase configurations, 10 mutants | `sim_summary.txt`, `mutation_summary.txt`, `synth_summary.txt` | 0.3.0 |
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
+| `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt` | in progress (0.5.0 not released) |
 
 Current release: `v0.4.0` (adds `uart`: transmitter, receiver and top level, with specification, testbench, mutation check, receiver model and synthesis results).
-Next: formal proofs of the FIFOs and of `uart`.
+In progress: `crc` (synthesis results pending). Next: formal proofs of the FIFOs and of `uart`.
 
 ## Repository layout
 
@@ -46,6 +47,8 @@ python scripts/run_sim.py async_fifo    # 24 clock/phase configurations, about 1
 python scripts/mutation_check.py async_fifo   # 10 injected bugs, all must be caught
 python scripts/run_sim.py uart          # 10 configurations and 8 illegal parameter tests
 python scripts/mutation_check.py uart   # 19 injected bugs, all must be caught
+python scripts/run_sim.py crc           # 39 configurations and 10 illegal parameter tests
+python scripts/mutation_check.py crc    # 18 injected bugs, all must be caught
 ```
 
 On Linux or macOS (or WSL2), `make check`, `make sim` and `make mutation` do the same for all IPs.

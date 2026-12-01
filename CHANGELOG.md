@@ -5,6 +5,14 @@ All notable changes to this repository are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `crc` (in progress, planned for 0.5.0): Rocksoft-model CRC engine, `CRC_WIDTH` 3 to 64,
+  `DATA_WIDTH` 1 to 64, polynomial, init and xorout as hexadecimal string generics.
+- Self-checking testbench against catalogue check values (16 algorithms) and a polynomial
+  long-division reference; 39 simulated configurations, 10 illegal parameter tests.
+- 18 mutants (`scripts/mutation_check.py crc`), reference model `ip/crc/model/crc_model.py`.
+- Vivado script `scripts/synth_vivado_crc.tcl` (synthesis results not yet published).
+
 ## [0.4.0] - 2026-11-14
 
 ### Added
