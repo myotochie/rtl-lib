@@ -15,10 +15,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `async_fifo` | v0.3 | VHDL | simulated, 24 clock/phase configurations, 10 mutants | `sim_summary.txt`, `mutation_summary.txt`, `synth_summary.txt` | 0.3.0 |
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
 | `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
-| `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | in progress (0.6.0 not released) |
+| `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.6.0 |
 
-Current release: `v0.5.0` (adds `crc`: Rocksoft-model CRC engine, 3 to 64 bits, 1 to 64 data bits per cycle, with specification, testbench, mutation check, reference model, netlist check and synthesis results).
-Next: formal proofs of the FIFOs, `uart` and `crc`.
+Current release: `v0.6.0` (adds `reg_bank`: AXI4-Lite slave register bank, 1 to 64 registers with read-write, read-only and write-1-to-clear access, with specification, testbench, mutation check, netlist simulation and synthesis results).
+Next: `irq_ctrl` on top of `reg_bank`; formal proofs of the FIFOs, `uart`, `crc` and `reg_bank`.
 
 ## Repository layout
 

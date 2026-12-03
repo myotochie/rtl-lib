@@ -60,4 +60,4 @@ python scripts/vivado_reg_bank.py netlist   # results/netlist_summary.txt
 
 ## Status
 
-Simulation: 10 configurations and 9 illegal values. Mutation check: 25 of 25 caught. Post-synthesis netlist: the testbench passes on 5 configurations. Formal: not yet (see SPEC section 10).
+Simulation: 10 configurations and 9 illegal values. Mutation check: 25 of 25 caught. Post-synthesis netlist: the testbench passes on 5 configurations. Formal: not yet (SPEC section 10, issue #10).

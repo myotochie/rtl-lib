@@ -1,6 +1,6 @@
 # reg_bank: specification
 
-**Status:** reviewed
+**Status:** frozen for 0.6.0
 **Version:** 0.6.0
 **Language:** VHDL-2008
 
@@ -189,7 +189,7 @@ The coverage items are counted, and the test fails if one is never reached.
 - 32-bit data only. AXI4-Lite also allows 64-bit data; not needed by the planned IPs.
 - `awprot` and `arprot` are ignored: no secure or privileged registers.
 - Access types are `W`, `R` and `C` only. Read-to-clear, write-1-to-set, write-only pulse and per-bit access types are built by the host IP with `rd_o`, `wr_o` and `wr_data_o`.
-- Formal proof of the AXI4-Lite rules (with a standard AXI4-Lite property set) is not done yet; tracked in a GitHub issue.
+- Formal proof of the AXI4-Lite rules (with a standard AXI4-Lite property set) is not done yet; tracked in GitHub issue #10.
 
 ## 11. References
 

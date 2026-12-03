@@ -5,8 +5,10 @@ All notable changes to this repository are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
 ### Added
-- `reg_bank` (planned for 0.6.0): AXI4-Lite slave register bank, 1 to 64 registers of 32 bits,
+- `reg_bank`: AXI4-Lite slave register bank, 1 to 64 registers of 32 bits,
   access type per register (`W` read-write, `R` read-only, `C` write-1-to-clear) and reset
   values from string generics, per-register read and write strobes for the host IP.
 - Self-checking testbench: random AXI4-Lite masters with back-pressure, cycle model, 16 coverage
