@@ -1,0 +1,31 @@
+reg_bank: mutation check
+
+Command: python scripts/mutation_check.py reg_bank
+
+B1 awready ignores the pending response: CAUGHT: reg_bank_tb: s_axi_awready_o differs from the model
+B2 wready ignores the held data: CAUGHT: reg_bank_tb: s_axi_wready_o differs from the model
+B3 arready ignores the pending response: CAUGHT: reg_bank_tb: s_axi_arready_o differs from the model
+B4 write address taken from the holding register only: CAUGHT: reg_bank_tb: s_axi_bresp_o differs from the model
+B5 held write data ignored: CAUGHT: reg_bank_tb: wr_data_o or wr_strb_o differs from the model
+B6 write only when address and data are both held: CAUGHT: reg_bank_tb: s_axi_bvalid_o differs from the model
+B7 byte strobes ignored on W registers: CAUGHT: reg_bank_tb: reg_o differs from the model
+B8 C register: software clear wins over hardware set: CAUGHT: reg_bank_tb: reg_o differs from the model
+B9 C register: clear ignores byte strobes: CAUGHT: reg_bank_tb: reg_o differs from the model
+B10 C register never set by hardware: CAUGHT: reg_bank_tb: reg_o differs from the model
+B11 unmapped write answers OKAY: CAUGHT: reg_bank_tb: s_axi_bresp_o differs from the model
+B12 unmapped read answers OKAY: CAUGHT: reg_bank_tb: s_axi_rresp_o differs from the model
+B13 unmapped read returns ones: CAUGHT: reg_bank_tb: s_axi_rdata_o differs from the model
+B14 register index taken from byte address bit 1: CAUGHT: reg_bank_tb: s_axi_rdata_o differs from the model
+B15 bvalid dropped without bready: CAUGHT: reg_bank_tb: s_axi_awready_o differs from the model
+B16 rvalid dropped without rready: CAUGHT: reg_bank_tb: s_axi_arready_o differs from the model
+B17 R register reads the stored value: CAUGHT: reg_bank_tb: reg_o differs from the model
+B18 wr_o never raised: CAUGHT: reg_bank_tb: wr_o differs from the model
+B19 rd_o never raised: CAUGHT: reg_bank_tb: rd_o differs from the model
+B20 wr_data_o from the holding register only: CAUGHT: reg_bank_tb: wr_data_o or wr_strb_o differs from the model
+B21 strobes not cleared after one cycle: CAUGHT: reg_bank_tb: wr_o differs from the model
+B22 reset loads zero instead of REG_RESET: CAUGHT: reg_bank_tb: reg_o differs from the model
+B23 reset does not drop a pending read response: CAUGHT: reg_bank_tb: s_axi_arready_o differs from the model
+B24 REG_ACCESS read right to left: CAUGHT: reg_bank_tb: reg_o differs from the model
+B25 REG_RESET digits read left to right: CAUGHT: reg_bank_tb: reg_o differs from the model
+
+25 of 25 mutants caught

@@ -72,6 +72,70 @@ MUTANTS = {
             "",
         ),
     },
+    "reg_bank": {
+        "B1 awready ignores the pending response": (
+            "reg_bank.vhd", "awready <= not aw_full and not bvalid;", "awready <= not aw_full;"),
+        "B2 wready ignores the held data": (
+            "reg_bank.vhd", "wready  <= not w_full and not bvalid;", "wready  <= not bvalid;"),
+        "B3 arready ignores the pending response": (
+            "reg_bank.vhd", "arready <= not rvalid;", "arready <= '1';"),
+        "B4 write address taken from the holding register only": (
+            "reg_bank.vhd",
+            "if aw_take then addr := s_axi_awaddr_i; else addr := aw_addr; end if;",
+            "addr := aw_addr;"),
+        "B5 held write data ignored": (
+            "reg_bank.vhd", "data := w_data;", "data := s_axi_wdata_i;"),
+        "B6 write only when address and data are both held": (
+            "reg_bank.vhd",
+            "do_write := (aw_full = '1' or aw_take) and (w_full = '1' or w_take);",
+            "do_write := aw_full = '1' and w_full = '1';"),
+        "B7 byte strobes ignored on W registers": (
+            "reg_bank.vhd",
+            "(regs(32 * k + 31 downto 32 * k) and not lanes) or (data and lanes);",
+            "data;"),
+        "B8 C register: software clear wins over hardware set": (
+            "reg_bank.vhd",
+            "(regs(32 * k + 31 downto 32 * k) and not clr) or reg_i(32 * k + 31 downto 32 * k);",
+            "(regs(32 * k + 31 downto 32 * k) or reg_i(32 * k + 31 downto 32 * k)) and not clr;"),
+        "B9 C register: clear ignores byte strobes": (
+            "reg_bank.vhd", "clr := data and lanes;", "clr := data;"),
+        "B10 C register never set by hardware": (
+            "reg_bank.vhd",
+            "(regs(32 * k + 31 downto 32 * k) and not clr) or reg_i(32 * k + 31 downto 32 * k);",
+            "regs(32 * k + 31 downto 32 * k) and not clr;"),
+        "B11 unmapped write answers OKAY": (
+            "reg_bank.vhd", "bresp <= RESP_SLVERR;", "bresp <= RESP_OKAY;"),
+        "B12 unmapped read answers OKAY": (
+            "reg_bank.vhd", "rresp <= RESP_SLVERR;", "rresp <= RESP_OKAY;"),
+        "B13 unmapped read returns ones": (
+            "reg_bank.vhd", "rdata <= (others => '0');", "rdata <= (others => '1');"),
+        "B14 register index taken from byte address bit 1": (
+            "reg_bank.vhd", "unsigned(addr(addr'high downto 2))", "unsigned(addr(addr'high - 1 downto 1))"),
+        "B15 bvalid dropped without bready": (
+            "reg_bank.vhd", "if bvalid = '1' and s_axi_bready_i = '1' then", "if bvalid = '1' then"),
+        "B16 rvalid dropped without rready": (
+            "reg_bank.vhd", "elsif rvalid = '1' and s_axi_rready_i = '1' then", "elsif rvalid = '1' then"),
+        "B17 R register reads the stored value": (
+            "reg_bank.vhd",
+            "sw_view(32 * k + 31 downto 32 * k) <= reg_i(32 * k + 31 downto 32 * k);",
+            "sw_view(32 * k + 31 downto 32 * k) <= regs(32 * k + 31 downto 32 * k);"),
+        "B18 wr_o never raised": (
+            "reg_bank.vhd", "wr_q(widx)      <= '1';", "wr_q(widx)      <= '0';"),
+        "B19 rd_o never raised": (
+            "reg_bank.vhd", "rd_q(ridx) <= '1';", "rd_q(ridx) <= '0';"),
+        "B20 wr_data_o from the holding register only": (
+            "reg_bank.vhd", "wr_data_q       <= data;", "wr_data_q       <= w_data;"),
+        "B21 strobes not cleared after one cycle": (
+            "reg_bank.vhd", "wr_q <= (others => '0');", "null;"),
+        "B22 reset loads zero instead of REG_RESET": (
+            "reg_bank.vhd", "regs    <= REG_RESET_V;", "regs    <= (others => '0');"),
+        "B23 reset does not drop a pending read response": (
+            "reg_bank.vhd", "rvalid  <= '0';", "null;"),
+        "B24 REG_ACCESS read right to left": (
+            "reg_bank_pkg.vhd", "return acc(acc'low + k);", "return acc(acc'high - k);"),
+        "B25 REG_RESET digits read left to right": (
+            "reg_bank_pkg.vhd", "i := rst'high - n;", "i := rst'low + n;"),
+    },
     "crc": {
         "C1 refin: bit order not swapped": (
             "crc_pkg.vhd",
@@ -269,6 +333,14 @@ GENERICS = {
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=10000", "RD_PS=10000", "RD_PHASE_PS=3000"],
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=10000", "RD_PS=7000", "RD_PHASE_PS=1234"],
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=7000", "RD_PS=10000", "RD_PHASE_PS=555"],
+    ],
+    "reg_bank": [
+        ["ADDR_WIDTH=8", "NUM_REGS=4", "REG_ACCESS=WRCW",
+         "REG_RESET=1e7ea419_8e7aa6e9_c4a334bf_96263ae6", "TRANSACTIONS=400"],
+        ["ADDR_WIDTH=32", "NUM_REGS=16", "REG_ACCESS=CWRWCWRWCWRWCWRW", "TRANSACTIONS=600",
+         "REG_RESET=6C1672291DCF884C7DB4304D9F4FB02B78549014E2CBBB938BAE8E668F4ECB4F"
+         "E26B524A6EDD77D844DF8A130879D9557D510557EBE80FA97C4E4248D3801B73"],
+        ["ADDR_WIDTH=3", "NUM_REGS=2", "REG_ACCESS=RC", "TRANSACTIONS=400"],
     ],
     "crc": [
         ["CRC_WIDTH=32", "DATA_WIDTH=8", "POLY=04c11db7", "INIT=ffffffff", "XOROUT=ffffffff",

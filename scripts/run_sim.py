@@ -87,6 +87,30 @@ def crc_cfgs():
     return out
 
 
+def reg_bank_cfgs():
+    """Register counts 1 to 64, minimum and maximum ADDR_WIDTH, every access pattern, and
+    REG_RESET empty, upper case, lower case and with separators (SPEC section 9)."""
+    import random
+    rng = random.Random(2026)
+
+    def reset(n, lower=False, sep=False):
+        words = [format(rng.randrange(1 << 32), "08x" if lower else "08X") for _ in range(n)]
+        return ("_" if sep else "").join(words)
+
+    return [
+        g(ADDR_WIDTH=8, NUM_REGS=4, REG_ACCESS="WWWW"),
+        g(ADDR_WIDTH=8, NUM_REGS=4, REG_ACCESS="WRCW", REG_RESET=reset(4, lower=True, sep=True)),
+        g(ADDR_WIDTH=3, NUM_REGS=1, REG_ACCESS="W", REG_RESET=reset(1)),
+        g(ADDR_WIDTH=3, NUM_REGS=2, REG_ACCESS="RC"),
+        g(ADDR_WIDTH=6, NUM_REGS=16, REG_ACCESS="WWWWRRRRCCCCWRCW", REG_RESET=reset(16)),
+        g(ADDR_WIDTH=32, NUM_REGS=16, REG_ACCESS="CWRWCWRWCWRWCWRW", REG_RESET=reset(16, sep=True)),
+        g(ADDR_WIDTH=8, NUM_REGS=8, REG_ACCESS="RRRRRRRR"),
+        g(ADDR_WIDTH=8, NUM_REGS=8, REG_ACCESS="CCCCCCCC", REG_RESET=reset(8)),
+        g(ADDR_WIDTH=8, NUM_REGS=64, REG_ACCESS="WRCW" * 16, REG_RESET=reset(64), TRANSACTIONS=2500),
+        g(ADDR_WIDTH=12, NUM_REGS=64, REG_ACCESS="W" * 64, TRANSACTIONS=2500),
+    ]
+
+
 # Generics of each simulated configuration (SPEC section 9 of each IP).
 CONFIGS = {
     "sync_fifo": [g(WIDTH=1, DEPTH=2), g(WIDTH=8, DEPTH=16), g(WIDTH=32, DEPTH=1024)],
@@ -97,6 +121,7 @@ CONFIGS = {
         + async_cfgs(16, 32, 4, RATIOS_EQUAL)
     ),
     "crc": crc_cfgs(),
+    "reg_bank": reg_bank_cfgs(),
     # 100 MHz clock: BIT_CLKS 16, 20, 33, 100, then 48 MHz and 868 (115200 baud) for realistic values.
     "uart": [
         uart_cfg(6_250_000, 8, 0, 1),
@@ -137,6 +162,18 @@ ILLEGAL = {
         (g(INIT="1FFFFFFFF"), "crc: INIT does not fit in CRC_WIDTH bits"),
         (g(XOROUT="1FFFFFFFF"), "crc: XOROUT does not fit in CRC_WIDTH bits"),
         (g(POLY="04C11DB6"), "crc: POLY must be odd (the x^0 term must be present)"),
+    ],
+    "reg_bank": [
+        (g(NUM_REGS=0), "reg_bank: NUM_REGS must be 1 to 64"),
+        (g(ADDR_WIDTH=9, NUM_REGS=65, REG_ACCESS="W" * 65), "reg_bank: NUM_REGS must be 1 to 64"),
+        (g(ADDR_WIDTH=2, NUM_REGS=1, REG_ACCESS="W"), "reg_bank: ADDR_WIDTH must be 3 to 32"),
+        (g(ADDR_WIDTH=33), "reg_bank: ADDR_WIDTH must be 3 to 32"),
+        (g(ADDR_WIDTH=4, NUM_REGS=5, REG_ACCESS="WWWWW"), "reg_bank: ADDR_WIDTH too small for NUM_REGS"),
+        (g(REG_ACCESS="WWW"), "reg_bank: REG_ACCESS must have NUM_REGS characters"),
+        (g(REG_ACCESS="WRCx"), "reg_bank: REG_ACCESS characters must be W, R or C"),
+        (g(REG_RESET="1234"), "reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits"),
+        (g(NUM_REGS=1, REG_ACCESS="W", REG_RESET="0000000g"),
+         "reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits"),
     ],
     "uart": [
         (g(BAUD=50_000_000), "uart: BIT_CLKS (CLK_FREQ_HZ / BAUD) must be 16 to 65535"),
@@ -197,7 +234,7 @@ def main() -> int:
     ok_all = True
 
     for index, gen in enumerate(CONFIGS[ip]):
-        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc") else gen
+        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc", "reg_bank") else gen
         res = run(sim_cmd(work, tb_unit, gen), ROOT)
         out = res.stdout + res.stderr
         passed = res.returncode == 0 and "TEST PASSED" in out

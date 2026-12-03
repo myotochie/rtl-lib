@@ -1,5 +1,5 @@
 .RECIPEPREFIX = >
-IPS := sync_fifo async_fifo uart crc
+IPS := sync_fifo async_fifo uart crc reg_bank
 .PHONY: check structure lint sim mutation
 check: structure lint
 structure:
@@ -13,4 +13,4 @@ lint:
 sim:
 > @for ip in $(IPS); do python3 scripts/run_sim.py $$ip || exit 1; done
 mutation:
-> @for ip in async_fifo uart crc; do python3 scripts/mutation_check.py $$ip || exit 1; done
+> @for ip in async_fifo uart crc reg_bank; do python3 scripts/mutation_check.py $$ip || exit 1; done
