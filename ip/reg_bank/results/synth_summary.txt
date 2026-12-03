@@ -1,0 +1,21 @@
+reg_bank: synthesis summary
+
+Part xc7z010clg400-1, Vivado 2023.1, out of context, one clock clk_i, I/O delays 0 ns,
+ADDR_WIDTH 8, REG_RESET empty. One run per line, raw reports in build/vivado/<tag>/.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_reg_bank.py synth
+which runs, for each line:
+  vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_reg_bank.tcl -tclargs <LABEL> <ADDR_WIDTH> <NUM_REGS> <REG_ACCESS> - <PERIOD_NS>
+
+RESULT reg_bank_n4_4.0ns: NUM_REGS=4 REG_ACCESS=WRCW LUT=166 FF=218 BRAM=0 DSP=0 TIMING=MET at 276.2 MHz (WNS 0.380 ns at 4.0 ns), WHS_reg=0.169 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT reg_bank_n16_4.0ns: NUM_REGS=16 REG_ACCESS=WWWWRRRRCCCCWRCW LUT=503 FF=510 BRAM=0 DSP=0 TIMING=MET at 278.9 MHz (WNS 0.415 ns at 4.0 ns), WHS_reg=0.153 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT reg_bank_n64_4.0ns: NUM_REGS=64 REG_ACCESS=WRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCW LUT=1827 FF=1845 BRAM=0 DSP=0 TIMING=MET at 262.8 MHz (WNS 0.195 ns at 4.0 ns), WHS_reg=0.183 ns (part xc7z010clg400-1, Vivado 2023.1)
+
+Notes:
+- Flip-flops: 32 per W or C register, none for R registers, plus the AXI state
+  (holding registers, response flags, read data, host strobes).
+- WHS_reg is the hold slack between registers. The hold slack of the ports is an artifact
+  of the out-of-context flow (I/O delays of 0 ns).
+- Results are valid for these tags only; placement is not monotonic with the period.
+- The synthesized netlist is simulated with the RTL testbench by
+  scripts/vivado_reg_bank.py netlist (results/netlist_summary.txt).

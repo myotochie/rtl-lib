@@ -1,0 +1,25 @@
+reg_bank: post-synthesis netlist simulation
+
+For each configuration (taken from scripts/run_sim.py, same seed): synthesis
+(xc7z010clg400-1, out of context, Vivado 2023.1) and opt_design, functional VHDL
+netlist (write_vhdl -mode funcsim), then the self-checking testbench
+ip/reg_bank/tb/reg_bank_tb.vhd in xsim on that netlist. PASS means TEST PASSED.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_reg_bank.py netlist
+
+ADDR_WIDTH=8 NUM_REGS=4 REG_ACCESS=WRCW REG_RESET=1e7ea419_8e7aa6e9_c4a... SEED=2: PASS
+    coverage: aw_first=191 w_first=207 same_cycle=202 strb_partial=295 strb_zero=71 read_W=277 read_R=121 read_C=142 write_R=129 C_set_clear=13 unmapped_read=62 unmapped_write=57 B_stall=92 R_stall=105 read_write_same_reg=30 reset_pending=2
+
+ADDR_WIDTH=3 NUM_REGS=2 REG_ACCESS=RC SEED=4 REG_RESET=: PASS
+    coverage: aw_first=218 w_first=204 same_cycle=180 strb_partial=330 strb_zero=70 read_W=0 read_R=308 read_C=294 write_R=297 C_set_clear=22 unmapped_read=0 unmapped_write=0 B_stall=96 R_stall=85 read_write_same_reg=36 reset_pending=2
+
+ADDR_WIDTH=32 NUM_REGS=16 REG_ACCESS=CWRWCWRWCWRWCWRW REG_RESET=6C167229_1DCF884C_7DB... SEED=6: PASS
+    coverage: aw_first=210 w_first=185 same_cycle=205 strb_partial=283 strb_zero=79 read_W=284 read_R=142 read_C=121 write_R=147 C_set_clear=14 unmapped_read=55 unmapped_write=54 B_stall=71 R_stall=77 read_write_same_reg=14 reset_pending=2
+
+ADDR_WIDTH=8 NUM_REGS=8 REG_ACCESS=CCCCCCCC REG_RESET=CED66B44E842997DD4D6D... SEED=8: PASS
+    coverage: aw_first=218 w_first=196 same_cycle=187 strb_partial=279 strb_zero=75 read_W=0 read_R=0 read_C=543 write_R=0 C_set_clear=48 unmapped_read=58 unmapped_write=51 B_stall=89 R_stall=86 read_write_same_reg=31 reset_pending=2
+
+ADDR_WIDTH=8 NUM_REGS=64 REG_ACCESS=WRCWWRCWWRCWWRCWWRCWW... REG_RESET=7F9880A618BEE074694BA... TRANSACTIONS=2500 SEED=9: PASS
+    coverage: aw_first=863 w_first=803 same_cycle=834 strb_partial=1338 strb_zero=333 read_W=1243 read_R=618 read_C=641 write_R=676 C_set_clear=68 unmapped_read=0 unmapped_write=0 B_stall=345 R_stall=351 read_write_same_reg=69 reset_pending=2
+
+5 configurations: ALL PASSED

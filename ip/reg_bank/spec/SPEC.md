@@ -74,7 +74,7 @@ Rules kept by the slave:
 Write channel:
 
 - `s_axi_awready_o = 1` when no write address is held and no write response is pending. `s_axi_wready_o = 1` when no write data is held and no write response is pending.
-- The address and the data are held separately when they arrive separately. At the first edge where both are held (or arrive), the write is performed and `s_axi_bvalid_o` rises after that edge.
+- The address (decoded to a register index at capture) and the data are captured in holding registers, in either order or in the same cycle. At the first edge where both are held, the write is performed and `s_axi_bvalid_o` rises after that edge: one cycle after the last of the address and data handshakes.
 - `s_axi_bvalid_o` falls after the edge where `s_axi_bready_i = 1`. The next address and data can be accepted from the cycle after.
 
 Read channel:
@@ -83,7 +83,7 @@ Read channel:
 - At the edge where the read address is accepted, the read data is captured, and `s_axi_rvalid_o` rises after that edge (latency 1 cycle).
 - `s_axi_rvalid_o` falls after the edge where `s_axi_rready_i = 1`.
 
-Throughput: one write every 2 cycles and one read every 2 cycles at most, reads and writes in parallel. A register bank is configured, not streamed, so the simpler ready logic is kept (section 7).
+Throughput: one write every 3 cycles and one read every 2 cycles at most, reads and writes in parallel. A register bank is configured, not streamed, so the simpler and faster logic is kept (section 7).
 
 Address decoding: the 2 low bits of the address are ignored (AXI4-Lite accesses are aligned to the data width). Register k is at byte offsets `4k` to `4k+3`. An address at or above `4 * NUM_REGS` is unmapped: a read returns `rdata = 0` and SLVERR, a write changes nothing, raises no strobe and returns SLVERR. `awprot` and `arprot` are ignored.
 
@@ -100,7 +100,8 @@ Model: an array `regs` of `NUM_REGS` 32-bit values, stored for `W` and `C` regis
 At each rising edge of `clk_i`:
 
 - Reset (`rst_n_i = 0`): `regs(k) := REG_RESET value of k` for `W` and `C` registers. The AXI state is emptied: no address or data held, `bvalid = 0`, `rvalid = 0`. `wr_o = 0`, `rd_o = 0`.
-- Otherwise, for each `C` register: `regs(k) := (regs(k) and not clear) or reg_i(k)`, where `clear` has the written 1 bits of the byte lanes enabled by `wstrb` if a write to register k is performed at this edge, and is 0 otherwise. A bit set by hardware and cleared by software at the same edge stays 1: no event is lost.
+- Otherwise, a write is performed at this edge if a write address and write data were both held before it (accepted at earlier edges); it uses the held address, data and strobes.
+- For each `C` register: `regs(k) := (regs(k) and not clear) or reg_i(k)`, where `clear` has the written 1 bits of the byte lanes enabled by `wstrb` if a write to register k is performed at this edge, and is 0 otherwise. A bit set by hardware and cleared by software at the same edge stays 1: no event is lost.
 - For a `W` register written at this edge: each byte lane with `wstrb(b) = 1` takes `wdata(8b+7 downto 8b)`.
 - Read data captured at this edge: `regs(k)` for `W` and `C`, `reg_i(k)` for `R`, as they were before the edge.
 
@@ -116,8 +117,8 @@ When a read and a write to the same register happen at the same edge, the read r
 | `REG_ACCESS` length not `NUM_REGS` | `reg_bank: REG_ACCESS must have NUM_REGS characters` |
 | `REG_ACCESS` character other than `W`, `R`, `C` | `reg_bank: REG_ACCESS characters must be W, R or C` |
 | `REG_RESET` not empty and not `8 * NUM_REGS` hexadecimal digits (separators `_` not counted) | `reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits` |
-| Address and data in the same cycle | Both accepted, write performed at that edge, `bvalid` the cycle after |
-| Data before address, or address before data | The first one is held, its ready falls; the write is performed when the second arrives |
+| Address and data in the same cycle | Both accepted and held, write performed at the next edge, `bvalid` after it |
+| Data before address, or address before data | The first one is held, its ready falls; the write is performed at the edge after the second is accepted |
 | `bready = 0` for many cycles | `bvalid` and `bresp` held; no new address or data accepted |
 | `rready = 0` for many cycles | `rvalid`, `rdata` and `rresp` held; no new read address accepted |
 | Unmapped address | Read: `rdata = 0`, SLVERR, no `rd_o`. Write: no change, no `wr_o`, SLVERR |
@@ -131,12 +132,13 @@ When a read and a write to the same register happen at the same edge, the read r
 
 One registered write path and one registered read path:
 
-- Write: two holding registers (address, data with strobes) with their full flags, a `bvalid` flag and a `bresp` register. The write is performed in the edge where both holding flags are true, or the corresponding inputs are transferred in that edge. The register array is written through a decoder (one-hot on the register index) and byte enables.
+- Write: two holding registers with their full flags, a `bvalid` flag and a `bresp` register. The address is decoded when it is captured and held as a one-hot register index (all zero when unmapped); the data and strobes are held as received. The write is performed at the edge where both full flags are true, from these registers only: the enable of a register bit is `aw_full and w_full and hit(k)` and its data comes from a register, about one LUT.
 - Read: a decoder on the read address, a `NUM_REGS`-to-1 multiplexer of 32-bit values into the `rdata` register, an `rvalid` flag and an `rresp` register.
 - Strobes: `wr_o`, `rd_o`, `wr_data_o` and `wr_strb_o` are registers set from the same decoders.
 
 Alternatives discarded:
 
+- Write performed at the edge of the last handshake, from the bus or the holding registers (write latency 1 cycle, one write every 2 cycles). This was the first implementation: the multiplexer between bus and holding registers, the address decode and the fanout of the write enable to every register bit were in one cycle, and `NUM_REGS = 16` did not meet timing at 4.0 ns nor at 4.5 ns (Vivado 2023.1, `xc7z010clg400-1`). One more cycle of write latency is free for a register bank.
 - Ready high while a response is pending (`awready = not bvalid or bready`) for one transfer per cycle. It puts `bready` and `rready` combinationally on the ready outputs, adds a timing path through the interconnect, and a register bank does not need streaming throughput.
 - Skid buffers on every channel. Same reason; they double the flip-flops of the AXI state for no use in a register bank.
 - Per-register access types as a generic of an array or record type. Generics of composite types cannot be set from the GHDL or Vivado command line, so tests and out-of-context synthesis would need a wrapper per configuration; strings are set directly and their parsing in Vivado is already checked for `crc` (post-synthesis netlist).
@@ -145,15 +147,15 @@ Alternatives discarded:
 
 ## 8. Target metrics
 
-Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns. Results are reported as `TIMING=MET` at a chosen period.
+Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns. `python scripts/vivado_reg_bank.py synth` runs `scripts/synth_vivado_reg_bank.tcl` for each reported case and writes `results/synth_summary.txt`. Results are reported as `TIMING=MET` at a chosen period.
 
 | Metric | Target | Measured | Script |
 |---|---|---|---|
-| fmax | `TIMING=MET` at 4.0 ns for `NUM_REGS` up to 16 | to be measured | `scripts/synth_vivado_reg_bank.tcl` |
-| Area | flip-flops about `32 * (number of W and C registers)` plus the AXI state | to be measured | `scripts/synth_vivado_reg_bank.tcl` |
+| fmax | `TIMING=MET` at 4.0 ns for `NUM_REGS` up to 16 | MET at 4.0 ns for `NUM_REGS` 4, 16 and 64 (`results/synth_summary.txt`) | `scripts/vivado_reg_bank.py synth` |
+| Area | flip-flops about `32 * (number of W and C registers)` plus the AXI state | see `results/synth_summary.txt` | `scripts/vivado_reg_bank.py synth` |
 | Read latency | 1 cycle from read address accepted to `rvalid` | testbench | `scripts/run_sim.py reg_bank` |
-| Write latency | 1 cycle from the last of address and data accepted to `bvalid` | testbench | `scripts/run_sim.py reg_bank` |
-| Throughput | one write and one read every 2 cycles | testbench | `scripts/run_sim.py reg_bank` |
+| Write latency | 1 cycle from the edge where both address and data are held to `bvalid` (2 cycles from the last handshake) | testbench | `scripts/run_sim.py reg_bank` |
+| Throughput | one write every 3 cycles, one read every 2 cycles | testbench | `scripts/run_sim.py reg_bank` |
 
 ## 9. Verification plan
 
@@ -176,13 +178,14 @@ Self-checking testbench `tb/reg_bank_tb.vhd`: an AXI4-Lite master with random va
 | Generics | Configurations: `NUM_REGS` 1, 4, 16, 64; `ADDR_WIDTH` minimum and 32; access patterns all `W`, all `R`, all `C`, mixed; `REG_RESET` empty, with separators, lower case | |
 | Illegal generics | Each line of section 6 that is an elaboration failure, with its message | |
 | Testbench quality | Mutation check (`scripts/mutation_check.py reg_bank`), every mutant caught | |
+| Synthesized netlist | `scripts/vivado_reg_bank.py netlist`: the testbench of this section, unchanged, on the post-synthesis netlist of 5 configurations in xsim | `NUM_REGS` 2 to 64, every access type, `REG_RESET` forms |
 | Formal | Documented exception, see section 10 | |
 
 The coverage items are counted, and the test fails if one is never reached.
 
 ## 10. Limits
 
-- One outstanding transaction per direction, one write and one read every 2 cycles. Enough for configuration and status traffic, not for data streaming.
+- One outstanding transaction per direction, one write every 3 cycles and one read every 2 cycles. Enough for configuration and status traffic, not for data streaming.
 - 32-bit data only. AXI4-Lite also allows 64-bit data; not needed by the planned IPs.
 - `awprot` and `arprot` are ignored: no secure or privileged registers.
 - Access types are `W`, `R` and `C` only. Read-to-clear, write-1-to-set, write-only pulse and per-bit access types are built by the host IP with `rd_o`, `wr_o` and `wr_data_o`.
