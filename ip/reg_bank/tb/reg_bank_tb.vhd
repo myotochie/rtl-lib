@@ -535,9 +535,11 @@ begin
           w_first_pending := true;
         end if;
 
-        if aw_hs then a := awaddr; else a := aw_a; end if;
-        if w_hs then d := wdata; s := wstrb; else d := w_d; s := w_s; end if;
-        do_write := (aw_h or aw_hs) and (w_h or w_hs);
+        -- The write is performed at the edge after both the address and the data are held.
+        a := aw_a;
+        d := w_d;
+        s := w_s;
+        do_write := aw_h and w_h;
         if do_write then
           wi := index_of(a);
           if aw_first_pending then c_aw_first := c_aw_first + 1; end if;
@@ -617,13 +619,11 @@ begin
             e_bresp  := SLVERR;
             c_unm_wr := c_unm_wr + 1;
           end if;
-        else
-          if aw_hs then aw_h := true; aw_a := awaddr; end if;
-          if w_hs then w_h := true; w_d := wdata; w_s := wstrb; end if;
-          if e_bvalid = '1' and bready = '1' then
-            e_bvalid := '0';
-          end if;
+        elsif e_bvalid = '1' and bready = '1' then
+          e_bvalid := '0';
         end if;
+        if aw_hs then aw_h := true; aw_a := awaddr; end if;
+        if w_hs then w_h := true; w_d := wdata; w_s := wstrb; end if;
 
         -- Back-pressure lengths.
         if e_bvalid = '1' and bready = '0' and not do_write then

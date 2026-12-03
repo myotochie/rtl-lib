@@ -5,9 +5,9 @@ Command: python scripts/mutation_check.py reg_bank
 B1 awready ignores the pending response: CAUGHT: reg_bank_tb: s_axi_awready_o differs from the model
 B2 wready ignores the held data: CAUGHT: reg_bank_tb: s_axi_wready_o differs from the model
 B3 arready ignores the pending response: CAUGHT: reg_bank_tb: s_axi_arready_o differs from the model
-B4 write address taken from the holding register only: CAUGHT: reg_bank_tb: s_axi_bresp_o differs from the model
-B5 held write data ignored: CAUGHT: reg_bank_tb: wr_data_o or wr_strb_o differs from the model
-B6 write only when address and data are both held: CAUGHT: reg_bank_tb: s_axi_bvalid_o differs from the model
+B4 decoded write address not cleared before a new address: CAUGHT: reg_bank_tb: wr_o differs from the model
+B5 write data taken from the bus, not the holding register: CAUGHT: reg_bank_tb: reg_o differs from the model
+B6 write performed without waiting for the data: CAUGHT: reg_bank_tb: s_axi_wready_o differs from the model
 B7 byte strobes ignored on W registers: CAUGHT: reg_bank_tb: reg_o differs from the model
 B8 C register: software clear wins over hardware set: CAUGHT: reg_bank_tb: reg_o differs from the model
 B9 C register: clear ignores byte strobes: CAUGHT: reg_bank_tb: reg_o differs from the model
@@ -21,7 +21,7 @@ B16 rvalid dropped without rready: CAUGHT: reg_bank_tb: s_axi_arready_o differs 
 B17 R register reads the stored value: CAUGHT: reg_bank_tb: reg_o differs from the model
 B18 wr_o never raised: CAUGHT: reg_bank_tb: wr_o differs from the model
 B19 rd_o never raised: CAUGHT: reg_bank_tb: rd_o differs from the model
-B20 wr_data_o from the holding register only: CAUGHT: reg_bank_tb: wr_data_o or wr_strb_o differs from the model
+B20 wr_data_o taken from the bus: CAUGHT: reg_bank_tb: wr_data_o or wr_strb_o differs from the model
 B21 strobes not cleared after one cycle: CAUGHT: reg_bank_tb: wr_o differs from the model
 B22 reset loads zero instead of REG_RESET: CAUGHT: reg_bank_tb: reg_o differs from the model
 B23 reset does not drop a pending read response: CAUGHT: reg_bank_tb: s_axi_arready_o differs from the model

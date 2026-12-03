@@ -79,26 +79,22 @@ MUTANTS = {
             "reg_bank.vhd", "wready  <= not w_full and not bvalid;", "wready  <= not bvalid;"),
         "B3 arready ignores the pending response": (
             "reg_bank.vhd", "arready <= not rvalid;", "arready <= '1';"),
-        "B4 write address taken from the holding register only": (
-            "reg_bank.vhd",
-            "if aw_take then addr := s_axi_awaddr_i; else addr := aw_addr; end if;",
-            "addr := aw_addr;"),
-        "B5 held write data ignored": (
-            "reg_bank.vhd", "data := w_data;", "data := s_axi_wdata_i;"),
-        "B6 write only when address and data are both held": (
-            "reg_bank.vhd",
-            "do_write := (aw_full = '1' or aw_take) and (w_full = '1' or w_take);",
-            "do_write := aw_full = '1' and w_full = '1';"),
+        "B4 decoded write address not cleared before a new address": (
+            "reg_bank.vhd", "aw_hit  <= (others => '0');", "null;"),
+        "B5 write data taken from the bus, not the holding register": (
+            "reg_bank.vhd", "or (w_data and lanes);", "or (s_axi_wdata_i and lanes);"),
+        "B6 write performed without waiting for the data": (
+            "reg_bank.vhd", "do_write := aw_full = '1' and w_full = '1';", "do_write := aw_full = '1';"),
         "B7 byte strobes ignored on W registers": (
             "reg_bank.vhd",
-            "(regs(32 * k + 31 downto 32 * k) and not lanes) or (data and lanes);",
-            "data;"),
+            "(regs(32 * k + 31 downto 32 * k) and not lanes) or (w_data and lanes);",
+            "w_data;"),
         "B8 C register: software clear wins over hardware set": (
             "reg_bank.vhd",
             "(regs(32 * k + 31 downto 32 * k) and not clr) or reg_i(32 * k + 31 downto 32 * k);",
             "(regs(32 * k + 31 downto 32 * k) or reg_i(32 * k + 31 downto 32 * k)) and not clr;"),
         "B9 C register: clear ignores byte strobes": (
-            "reg_bank.vhd", "clr := data and lanes;", "clr := data;"),
+            "reg_bank.vhd", "clr := w_data and lanes;", "clr := w_data;"),
         "B10 C register never set by hardware": (
             "reg_bank.vhd",
             "(regs(32 * k + 31 downto 32 * k) and not clr) or reg_i(32 * k + 31 downto 32 * k);",
@@ -120,11 +116,11 @@ MUTANTS = {
             "sw_view(32 * k + 31 downto 32 * k) <= reg_i(32 * k + 31 downto 32 * k);",
             "sw_view(32 * k + 31 downto 32 * k) <= regs(32 * k + 31 downto 32 * k);"),
         "B18 wr_o never raised": (
-            "reg_bank.vhd", "wr_q(widx)      <= '1';", "wr_q(widx)      <= '0';"),
+            "reg_bank.vhd", "wr_q      <= aw_hit;", "wr_q      <= (others => '0');"),
         "B19 rd_o never raised": (
             "reg_bank.vhd", "rd_q(ridx) <= '1';", "rd_q(ridx) <= '0';"),
-        "B20 wr_data_o from the holding register only": (
-            "reg_bank.vhd", "wr_data_q       <= data;", "wr_data_q       <= w_data;"),
+        "B20 wr_data_o taken from the bus": (
+            "reg_bank.vhd", "wr_data_q <= w_data;", "wr_data_q <= s_axi_wdata_i;"),
         "B21 strobes not cleared after one cycle": (
             "reg_bank.vhd", "wr_q <= (others => '0');", "null;"),
         "B22 reset loads zero instead of REG_RESET": (

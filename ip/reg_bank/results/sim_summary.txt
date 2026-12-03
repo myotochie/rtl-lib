@@ -3,34 +3,34 @@ reg_bank: simulation summary
 Command: python scripts/run_sim.py reg_bank
 
 ADDR_WIDTH=8 NUM_REGS=4 REG_ACCESS=WWWW SEED=1: PASS
-    coverage: aw_first=196 w_first=220 same_cycle=185 strb_partial=283 strb_zero=58 read_W=542 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=60 unmapped_write=68 B_stall=89 R_stall=88 read_write_same_reg=18 reset_pending=2
+    coverage: aw_first=196 w_first=220 same_cycle=185 strb_partial=283 strb_zero=58 read_W=542 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=60 unmapped_write=68 B_stall=89 R_stall=88 read_write_same_reg=21 reset_pending=2
 
 ADDR_WIDTH=8 NUM_REGS=4 REG_ACCESS=WRCW REG_RESET=1e7ea419_8e7aa6e9_c4a334bf_96263ae6 SEED=2: PASS
-    coverage: aw_first=191 w_first=208 same_cycle=202 strb_partial=296 strb_zero=71 read_W=276 read_R=121 read_C=143 write_R=130 C_set_clear=19 unmapped_read=62 unmapped_write=57 B_stall=92 R_stall=105 read_write_same_reg=13 reset_pending=2
+    coverage: aw_first=191 w_first=207 same_cycle=202 strb_partial=295 strb_zero=71 read_W=277 read_R=121 read_C=142 write_R=129 C_set_clear=13 unmapped_read=62 unmapped_write=57 B_stall=92 R_stall=105 read_write_same_reg=30 reset_pending=2
 
 ADDR_WIDTH=3 NUM_REGS=1 REG_ACCESS=W REG_RESET=3D6C51E3 SEED=3: PASS
-    coverage: aw_first=219 w_first=184 same_cycle=198 strb_partial=301 strb_zero=61 read_W=543 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=59 unmapped_write=53 B_stall=72 R_stall=89 read_write_same_reg=43 reset_pending=2
+    coverage: aw_first=219 w_first=184 same_cycle=198 strb_partial=301 strb_zero=61 read_W=543 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=59 unmapped_write=53 B_stall=72 R_stall=89 read_write_same_reg=68 reset_pending=2
 
 ADDR_WIDTH=3 NUM_REGS=2 REG_ACCESS=RC SEED=4: PASS
-    coverage: aw_first=218 w_first=204 same_cycle=180 strb_partial=330 strb_zero=70 read_W=0 read_R=308 read_C=294 write_R=298 C_set_clear=33 unmapped_read=0 unmapped_write=0 B_stall=96 R_stall=85 read_write_same_reg=45 reset_pending=2
+    coverage: aw_first=218 w_first=204 same_cycle=180 strb_partial=330 strb_zero=70 read_W=0 read_R=308 read_C=294 write_R=297 C_set_clear=22 unmapped_read=0 unmapped_write=0 B_stall=96 R_stall=85 read_write_same_reg=36 reset_pending=2
 
 ADDR_WIDTH=6 NUM_REGS=16 REG_ACCESS=WWWWRRRRCCCCWRCW REG_RESET=9D3C7DEC1C593AF5D11745AD731C9452AF67D461ADEC6F1135D14880406329BCEDE7BD0CCE1D62E0572419554AC87FC0751B4C8393D20470B5FB12E05D111A9D SEED=5: PASS
-    coverage: aw_first=178 w_first=215 same_cycle=208 strb_partial=307 strb_zero=78 read_W=236 read_R=168 read_C=198 write_R=188 C_set_clear=19 unmapped_read=0 unmapped_write=0 B_stall=81 R_stall=90 read_write_same_reg=9 reset_pending=2
+    coverage: aw_first=177 w_first=215 same_cycle=208 strb_partial=306 strb_zero=78 read_W=236 read_R=168 read_C=198 write_R=188 C_set_clear=22 unmapped_read=0 unmapped_write=0 B_stall=81 R_stall=90 read_write_same_reg=14 reset_pending=2
 
 ADDR_WIDTH=32 NUM_REGS=16 REG_ACCESS=CWRWCWRWCWRWCWRW REG_RESET=6C167229_1DCF884C_7DB4304D_9F4FB02B_78549014_E2CBBB93_8BAE8E66_8F4ECB4F_E26B524A_6EDD77D8_44DF8A13_0879D955_7D510557_EBE80FA9_7C4E4248_D3801B73 SEED=6: PASS
-    coverage: aw_first=210 w_first=185 same_cycle=205 strb_partial=283 strb_zero=79 read_W=284 read_R=142 read_C=121 write_R=147 C_set_clear=14 unmapped_read=55 unmapped_write=54 B_stall=71 R_stall=77 read_write_same_reg=8 reset_pending=2
+    coverage: aw_first=210 w_first=185 same_cycle=205 strb_partial=283 strb_zero=79 read_W=284 read_R=142 read_C=121 write_R=147 C_set_clear=14 unmapped_read=55 unmapped_write=54 B_stall=71 R_stall=77 read_write_same_reg=14 reset_pending=2
 
 ADDR_WIDTH=8 NUM_REGS=8 REG_ACCESS=RRRRRRRR SEED=7: PASS
-    coverage: aw_first=201 w_first=208 same_cycle=192 strb_partial=291 strb_zero=69 read_W=0 read_R=543 read_C=0 write_R=532 C_set_clear=0 unmapped_read=59 unmapped_write=69 B_stall=74 R_stall=78 read_write_same_reg=21 reset_pending=2
+    coverage: aw_first=201 w_first=208 same_cycle=192 strb_partial=291 strb_zero=69 read_W=0 read_R=543 read_C=0 write_R=532 C_set_clear=0 unmapped_read=59 unmapped_write=69 B_stall=74 R_stall=78 read_write_same_reg=18 reset_pending=2
 
 ADDR_WIDTH=8 NUM_REGS=8 REG_ACCESS=CCCCCCCC REG_RESET=CED66B44E842997DD4D6D278511070A7192F09A983E2665AF71BD135F79EDC82 SEED=8: PASS
-    coverage: aw_first=218 w_first=196 same_cycle=187 strb_partial=279 strb_zero=75 read_W=0 read_R=0 read_C=543 write_R=0 C_set_clear=42 unmapped_read=58 unmapped_write=51 B_stall=89 R_stall=87 read_write_same_reg=15 reset_pending=2
+    coverage: aw_first=218 w_first=196 same_cycle=187 strb_partial=279 strb_zero=75 read_W=0 read_R=0 read_C=543 write_R=0 C_set_clear=48 unmapped_read=58 unmapped_write=51 B_stall=89 R_stall=86 read_write_same_reg=31 reset_pending=2
 
 ADDR_WIDTH=8 NUM_REGS=64 REG_ACCESS=WRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCWWRCW REG_RESET=7F9880A618BEE074694BAAD60397A31D000E05D0CB348CEA3F7249269EFEBFDAF4D475ECA2AA216A279E69333911C9B09682E07481356BC5159D6A38AB266981EF5FD31C697B65CBCED8C284325ABDEC1B2B980EE344F1C3069A306F82A8C7124DBD6E021F124A78F2E36355CE107503850567C2561F8BFE9924EB8B662F286BEBE48123D6C769CB304374B3E0B89BCB87A9EC13F4E2EA68D828F12363D52B101422FBEF4E0E88965814B53F43710BAF6A6DC40277BB36547B67CFA6CBF5514CD0EF5C36D90E013A3B38C237F423F8BEE0ED4A62A54B3B83AB9F4430F6111CF228215DB089D33078B74C990A8E4498004382AD47F472BB692BD8AF21AF3E7DD9 TRANSACTIONS=2500 SEED=9: PASS
-    coverage: aw_first=863 w_first=803 same_cycle=834 strb_partial=1338 strb_zero=333 read_W=1243 read_R=618 read_C=641 write_R=676 C_set_clear=44 unmapped_read=0 unmapped_write=0 B_stall=345 R_stall=351 read_write_same_reg=48 reset_pending=2
+    coverage: aw_first=863 w_first=803 same_cycle=834 strb_partial=1338 strb_zero=333 read_W=1243 read_R=618 read_C=641 write_R=676 C_set_clear=68 unmapped_read=0 unmapped_write=0 B_stall=345 R_stall=351 read_write_same_reg=69 reset_pending=2
 
 ADDR_WIDTH=12 NUM_REGS=64 REG_ACCESS=WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW TRANSACTIONS=2500 SEED=10: PASS
-    coverage: aw_first=860 w_first=823 same_cycle=817 strb_partial=1177 strb_zero=331 read_W=2263 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=239 unmapped_write=231 B_stall=378 R_stall=373 read_write_same_reg=49 reset_pending=2
+    coverage: aw_first=860 w_first=823 same_cycle=817 strb_partial=1177 strb_zero=331 read_W=2263 read_R=0 read_C=0 write_R=0 C_set_clear=0 unmapped_read=239 unmapped_write=231 B_stall=378 R_stall=373 read_write_same_reg=73 reset_pending=2
 
 Illegal parameters (the run must fail with the expected message):
   NUM_REGS=0: REJECTED

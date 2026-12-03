@@ -82,7 +82,7 @@ begin
 
     -- Write channel state.
     signal aw_full  : std_logic := '0';
-    signal aw_addr  : std_logic_vector(ADDR_WIDTH - 1 downto 0) := (others => '0');
+    signal aw_hit   : std_logic_vector(NUM_REGS - 1 downto 0) := (others => '0');  -- decoded address, all 0 if unmapped
     signal w_full   : std_logic := '0';
     signal w_data   : std_logic_vector(31 downto 0) := (others => '0');
     signal w_strb   : std_logic_vector(3 downto 0) := (others => '0');
@@ -132,39 +132,18 @@ begin
     arready <= not rvalid;
 
     process (clk_i)
-      variable aw_take  : boolean;
-      variable w_take   : boolean;
-      variable addr     : std_logic_vector(ADDR_WIDTH - 1 downto 0);
-      variable data     : std_logic_vector(31 downto 0);
-      variable strb     : std_logic_vector(3 downto 0);
       variable do_write : boolean;
-      variable widx     : integer;
       variable ridx     : integer;
       variable lanes    : std_logic_vector(31 downto 0);
       variable clr      : std_logic_vector(31 downto 0);
     begin
       if rising_edge(clk_i) then
-        aw_take := s_axi_awvalid_i = '1' and awready = '1';
-        w_take  := s_axi_wvalid_i = '1' and wready = '1';
-
-        if aw_take then addr := s_axi_awaddr_i; else addr := aw_addr; end if;
-        if w_take then
-          data := s_axi_wdata_i;
-          strb := s_axi_wstrb_i;
-        else
-          data := w_data;
-          strb := w_strb;
-        end if;
-
-        do_write := (aw_full = '1' or aw_take) and (w_full = '1' or w_take);
-        if do_write then
-          widx := index_of(addr);
-        else
-          widx := NUM_REGS;
-        end if;
+        -- The write is performed from the holding registers only, at the edge after both
+        -- the address and the data are held (SPEC section 7: short write-enable path).
+        do_write := aw_full = '1' and w_full = '1';
 
         for b in 0 to 3 loop
-          lanes(8 * b + 7 downto 8 * b) := (others => strb(b));
+          lanes(8 * b + 7 downto 8 * b) := (others => w_strb(b));
         end loop;
 
         wr_q <= (others => '0');
@@ -174,13 +153,13 @@ begin
         -- bits, lose the written ones and gain reg_i (set wins over clear).
         for k in 0 to NUM_REGS - 1 loop
           if access_of(REG_ACCESS, k) = 'W' then
-            if widx = k then
+            if do_write and aw_hit(k) = '1' then
               regs(32 * k + 31 downto 32 * k) <=
-                (regs(32 * k + 31 downto 32 * k) and not lanes) or (data and lanes);
+                (regs(32 * k + 31 downto 32 * k) and not lanes) or (w_data and lanes);
             end if;
           elsif access_of(REG_ACCESS, k) = 'C' then
-            if widx = k then
-              clr := data and lanes;
+            if do_write and aw_hit(k) = '1' then
+              clr := w_data and lanes;
             else
               clr := (others => '0');
             end if;
@@ -189,32 +168,33 @@ begin
           end if;
         end loop;
 
-        -- Write channel.
+        -- Write channel: capture address (decoded one-hot) and data, then write.
+        if s_axi_awvalid_i = '1' and awready = '1' then
+          aw_full <= '1';
+          aw_hit  <= (others => '0');
+          if index_of(s_axi_awaddr_i) < NUM_REGS then
+            aw_hit(index_of(s_axi_awaddr_i)) <= '1';
+          end if;
+        end if;
+        if s_axi_wvalid_i = '1' and wready = '1' then
+          w_full <= '1';
+          w_data <= s_axi_wdata_i;
+          w_strb <= s_axi_wstrb_i;
+        end if;
         if do_write then
           aw_full <= '0';
           w_full  <= '0';
           bvalid  <= '1';
-          if widx < NUM_REGS then
-            bresp           <= RESP_OKAY;
-            wr_q(widx)      <= '1';
-            wr_data_q       <= data;
-            wr_strb_q       <= strb;
-          else
+          if aw_hit = (aw_hit'range => '0') then
             bresp <= RESP_SLVERR;
+          else
+            bresp <= RESP_OKAY;
           end if;
-        else
-          if aw_take then
-            aw_full <= '1';
-            aw_addr <= s_axi_awaddr_i;
-          end if;
-          if w_take then
-            w_full <= '1';
-            w_data <= s_axi_wdata_i;
-            w_strb <= s_axi_wstrb_i;
-          end if;
-          if bvalid = '1' and s_axi_bready_i = '1' then
-            bvalid <= '0';
-          end if;
+          wr_q      <= aw_hit;
+          wr_data_q <= w_data;
+          wr_strb_q <= w_strb;
+        elsif bvalid = '1' and s_axi_bready_i = '1' then
+          bvalid <= '0';
         end if;
 
         -- Read channel.
