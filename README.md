@@ -15,6 +15,7 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `async_fifo` | v0.3 | VHDL | simulated, 24 clock/phase configurations, 10 mutants | `sim_summary.txt`, `mutation_summary.txt`, `synth_summary.txt` | 0.3.0 |
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
 | `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
+| `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | in progress (0.6.0 not released) |
 
 Current release: `v0.5.0` (adds `crc`: Rocksoft-model CRC engine, 3 to 64 bits, 1 to 64 data bits per cycle, with specification, testbench, mutation check, reference model, netlist check and synthesis results).
 Next: formal proofs of the FIFOs, `uart` and `crc`.
@@ -49,6 +50,8 @@ python scripts/run_sim.py uart          # 10 configurations and 8 illegal parame
 python scripts/mutation_check.py uart   # 19 injected bugs, all must be caught
 python scripts/run_sim.py crc           # 39 configurations and 10 illegal parameter tests
 python scripts/mutation_check.py crc    # 18 injected bugs, all must be caught
+python scripts/run_sim.py reg_bank      # 10 configurations and 9 illegal parameter tests
+python scripts/mutation_check.py reg_bank   # 25 injected bugs, all must be caught
 ```
 
 On Linux or macOS (or WSL2), `make check`, `make sim` and `make mutation` do the same for all IPs.
@@ -59,6 +62,7 @@ Synthesis results come from Vivado 2023.1 (out of context, `xc7z010clg400-1`):
 vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_async.tcl -tclargs 32 1024 2
 vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_uart.tcl -tclargs uart 100000000 115200 8 0 1
 python scripts/vivado_crc.py synth
+python scripts/vivado_reg_bank.py synth
 ```
 
 ## Starting a new IP

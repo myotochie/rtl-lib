@@ -5,6 +5,15 @@ All notable changes to this repository are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `reg_bank` (planned for 0.6.0): AXI4-Lite slave register bank, 1 to 64 registers of 32 bits,
+  access type per register (`W` read-write, `R` read-only, `C` write-1-to-clear) and reset
+  values from string generics, per-register read and write strobes for the host IP.
+- Self-checking testbench: random AXI4-Lite masters with back-pressure, cycle model, 16 coverage
+  items; 10 simulated configurations, 9 illegal parameter tests, 25 mutants.
+- `scripts/vivado_reg_bank.py`: `synth` (all cases `TIMING=MET` at 4.0 ns) and `netlist` (the
+  testbench on the post-synthesis netlist of 5 configurations, in xsim).
+
 ## [0.5.0] - 2026-12-01
 
 ### Added
