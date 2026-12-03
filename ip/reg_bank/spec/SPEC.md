@@ -1,6 +1,6 @@
 # reg_bank: specification
 
-**Status:** draft
+**Status:** reviewed
 **Version:** 0.6.0
 **Language:** VHDL-2008
 
@@ -14,8 +14,8 @@
 |---|---|---|---|---|
 | `ADDR_WIDTH` | integer | 8 | 3 to 32, and `4 * NUM_REGS <= 2**ADDR_WIDTH` | Width of `s_axi_awaddr_i` and `s_axi_araddr_i` (byte address) |
 | `NUM_REGS` | integer | 4 | 1 to 64 | Number of 32-bit registers, at byte offsets `4 * k` |
-| `ACCESS` | string | `"WWWW"` | exactly `NUM_REGS` characters, each `W`, `R` or `C` | Access type of each register, character 1 (leftmost) is register 0 |
-| `RESET` | string | `""` | empty, or `8 * NUM_REGS` hexadecimal digits, `_` allowed as separator | Reset value of the registers; register 0 is the rightmost 8 digits. Empty means all zero |
+| `REG_ACCESS` | string | `"WWWW"` | exactly `NUM_REGS` characters, each `W`, `R` or `C` | Access type of each register, character 1 (leftmost) is register 0 |
+| `REG_RESET` | string | `""` | empty, or `8 * NUM_REGS` hexadecimal digits, `_` allowed as separator | Reset value of the registers; register 0 is the rightmost 8 digits. Empty means all zero |
 
 Access types:
 
@@ -25,7 +25,7 @@ Access types:
 | `R` | read-only | `reg_i` of this register | ignored (response OKAY) | drives the value on `reg_i` |
 | `C` | write-1-to-clear | stored value | each written 1 clears the bit, per byte lane | sets bits with `reg_i` (a 1 sets the bit), reads them on `reg_o` |
 
-`ACCESS` is written left to right in register order because that is how a register map is read (`"WWRC"`: registers 0 and 1 read-write, 2 read-only, 3 write-1-to-clear). `RESET` is written like a vector, highest register first, so that it matches `reg_o`. The reset value of an `R` register is ignored. Hexadecimal digits are upper or lower case. An illegal value stops the elaboration with a message starting with `reg_bank: ` (section 6).
+`REG_ACCESS` is written left to right in register order because that is how a register map is read (`"WWRC"`: registers 0 and 1 read-write, 2 read-only, 3 write-1-to-clear). `REG_RESET` is written like a vector, highest register first, so that it matches `reg_o`. The reset value of an `R` register is ignored. Hexadecimal digits are upper or lower case. An illegal value stops the elaboration with a message starting with `reg_bank: ` (section 6).
 
 ## 3. Ports
 
@@ -99,7 +99,7 @@ Model: an array `regs` of `NUM_REGS` 32-bit values, stored for `W` and `C` regis
 
 At each rising edge of `clk_i`:
 
-- Reset (`rst_n_i = 0`): `regs(k) := RESET value of k` for `W` and `C` registers. The AXI state is emptied: no address or data held, `bvalid = 0`, `rvalid = 0`. `wr_o = 0`, `rd_o = 0`.
+- Reset (`rst_n_i = 0`): `regs(k) := REG_RESET value of k` for `W` and `C` registers. The AXI state is emptied: no address or data held, `bvalid = 0`, `rvalid = 0`. `wr_o = 0`, `rd_o = 0`.
 - Otherwise, for each `C` register: `regs(k) := (regs(k) and not clear) or reg_i(k)`, where `clear` has the written 1 bits of the byte lanes enabled by `wstrb` if a write to register k is performed at this edge, and is 0 otherwise. A bit set by hardware and cleared by software at the same edge stays 1: no event is lost.
 - For a `W` register written at this edge: each byte lane with `wstrb(b) = 1` takes `wdata(8b+7 downto 8b)`.
 - Read data captured at this edge: `regs(k)` for `W` and `C`, `reg_i(k)` for `R`, as they were before the edge.
@@ -113,9 +113,9 @@ When a read and a write to the same register happen at the same edge, the read r
 | `NUM_REGS` outside 1 to 64 | `reg_bank: NUM_REGS must be 1 to 64`, elaboration failure |
 | `ADDR_WIDTH` outside 3 to 32 | `reg_bank: ADDR_WIDTH must be 3 to 32` |
 | `4 * NUM_REGS > 2**ADDR_WIDTH` | `reg_bank: ADDR_WIDTH too small for NUM_REGS` |
-| `ACCESS` length not `NUM_REGS` | `reg_bank: ACCESS must have NUM_REGS characters` |
-| `ACCESS` character other than `W`, `R`, `C` | `reg_bank: ACCESS characters must be W, R or C` |
-| `RESET` not empty and not `8 * NUM_REGS` hexadecimal digits (separators `_` not counted) | `reg_bank: RESET must be empty or 8 * NUM_REGS hexadecimal digits` |
+| `REG_ACCESS` length not `NUM_REGS` | `reg_bank: REG_ACCESS must have NUM_REGS characters` |
+| `REG_ACCESS` character other than `W`, `R`, `C` | `reg_bank: REG_ACCESS characters must be W, R or C` |
+| `REG_RESET` not empty and not `8 * NUM_REGS` hexadecimal digits (separators `_` not counted) | `reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits` |
 | Address and data in the same cycle | Both accepted, write performed at that edge, `bvalid` the cycle after |
 | Data before address, or address before data | The first one is held, its ready falls; the write is performed when the second arrives |
 | `bready = 0` for many cycles | `bvalid` and `bresp` held; no new address or data accepted |
@@ -173,7 +173,7 @@ Self-checking testbench `tb/reg_bank_tb.vhd`: an AXI4-Lite master with random va
 | Host strobes | `wr_o`, `wr_data_o`, `wr_strb_o` and `rd_o` checked every cycle against the model: right register, one cycle, right data | each register written and read at least once |
 | `reg_o` | Compared with the model after every edge | |
 | Reset | Reset in the middle of pending transactions, then reset values checked | reset with pending response |
-| Generics | Configurations: `NUM_REGS` 1, 4, 16, 64; `ADDR_WIDTH` minimum and 32; access patterns all `W`, all `R`, all `C`, mixed; `RESET` empty, with separators, lower case | |
+| Generics | Configurations: `NUM_REGS` 1, 4, 16, 64; `ADDR_WIDTH` minimum and 32; access patterns all `W`, all `R`, all `C`, mixed; `REG_RESET` empty, with separators, lower case | |
 | Illegal generics | Each line of section 6 that is an elaboration failure, with its message | |
 | Testbench quality | Mutation check (`scripts/mutation_check.py reg_bank`), every mutant caught | |
 | Formal | Documented exception, see section 10 | |
