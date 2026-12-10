@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # IP -> IPs whose rtl/ files it uses. Order does not matter; the graph must be acyclic.
 DEPS = {
+    "irq_ctrl": ["reg_bank"],
 }
 
 
