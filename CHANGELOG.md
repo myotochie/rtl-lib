@@ -5,6 +5,23 @@ All notable changes to this repository are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `irq_ctrl`: PLIC-like interrupt controller, 1 to 31 sources (level or edge gateways,
+  priorities of 1 to 8 bits), 1 to 8 targets (enable masks, thresholds, interrupt lines,
+  claim/complete), compact register map behind `reg_bank` 0.6.0 used unchanged.
+- Self-checking testbench: parallel random AXI4-Lite masters acting as an interrupt driver,
+  random level and edge sources, cycle model including the `reg_bank` access timing, counted
+  coverage items; 9 simulated configurations, 10 illegal parameter tests, 24 mutants.
+- `scripts/vivado_irq_ctrl.py` (`synth`, `netlist`) with `synth_vivado_irq_ctrl.tcl` and
+  `netlist_irq_ctrl.tcl`.
+- Dependencies between IPs: `scripts/ip_deps.py` (`DEPS`, `rtl_files()`), used by
+  `run_sim.py`, `mutation_check.py`, the new `scripts/lint.py` and the Vivado driver;
+  `docs/CONVENTIONS.md` section 11; `check_structure.py` checks the declared dependencies,
+  their versions, the absence of cycles and the design units used by each RTL file.
+
+### Changed
+- `make lint` runs `scripts/lint.py` (one GHDL work library per IP, dependencies included).
+
 ## [0.6.0] - 2026-12-03
 
 ### Added

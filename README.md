@@ -16,9 +16,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
 | `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
 | `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.6.0 |
+| `irq_ctrl` | v0.7 | VHDL, on `reg_bank` | simulated, 9 configurations, 24 mutants | `sim_summary.txt`, `mutation_summary.txt` | in progress |
 
 Current release: `v0.6.0` (adds `reg_bank`: AXI4-Lite slave register bank, 1 to 64 registers with read-write, read-only and write-1-to-clear access, with specification, testbench, mutation check, netlist simulation and synthesis results).
-Next: `irq_ctrl` on top of `reg_bank`; formal proofs of the FIFOs, `uart`, `crc` and `reg_bank`.
+In progress: `irq_ctrl` (PLIC-like interrupt controller on top of `reg_bank`, synthesis pending). Next: `timer_pwm` (CLINT-like timer); formal proofs of the FIFOs, `uart`, `crc` and `reg_bank`.
 
 ## Repository layout
 
@@ -33,7 +34,7 @@ rtl-lib/
 │   └── results/   # simulation, mutation, fmax and area, with the command that produced them
 ├── templates/ip_template/   # copy this folder to start a new IP
 ├── docs/CONVENTIONS.md      # naming, reset, handshake, style, definition of done
-├── scripts/                 # check_structure.py, run_sim.py, mutation_check.py, synth_vivado_*.tcl
+├── scripts/                 # check_structure.py, lint.py, ip_deps.py, run_sim.py, mutation_check.py, synth_vivado_*.tcl
 └── .github/workflows/ci.yml
 ```
 
@@ -52,6 +53,9 @@ python scripts/run_sim.py crc           # 39 configurations and 10 illegal param
 python scripts/mutation_check.py crc    # 18 injected bugs, all must be caught
 python scripts/run_sim.py reg_bank      # 10 configurations and 9 illegal parameter tests
 python scripts/mutation_check.py reg_bank   # 25 injected bugs, all must be caught
+python scripts/run_sim.py irq_ctrl      # 9 configurations and 10 illegal parameter tests
+python scripts/mutation_check.py irq_ctrl   # 24 injected bugs, all must be caught
+python scripts/lint.py                  # GHDL analysis and elaboration of every IP
 ```
 
 On Linux or macOS (or WSL2), `make check`, `make sim` and `make mutation` do the same for all IPs.
@@ -63,6 +67,7 @@ vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_async.tcl -tcl
 vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_uart.tcl -tclargs uart 100000000 115200 8 0 1
 python scripts/vivado_crc.py synth
 python scripts/vivado_reg_bank.py synth
+python scripts/vivado_irq_ctrl.py synth
 ```
 
 ## Starting a new IP
