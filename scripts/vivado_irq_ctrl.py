@@ -6,6 +6,11 @@ Run from the repository root, in cmd after
 
     python scripts/vivado_irq_ctrl.py synth     # writes ip/irq_ctrl/results/synth_summary.txt
     python scripts/vivado_irq_ctrl.py netlist   # writes ip/irq_ctrl/results/netlist_summary.txt
+    python scripts/vivado_irq_ctrl.py explore [PERIOD_NS ...]   # writes nothing
+
+explore runs every case of SYNTH_CASES at each given period (default: the period of the
+        case) and prints the RESULT lines, met or not, without stopping and without writing
+        a summary. It is only used to choose the periods of SYNTH_CASES.
 
 The RTL file list (reg_bank first, then irq_ctrl) comes from scripts/ip_deps.py and is
 written to build/vivado/irq_ctrl_files.txt for the Tcl scripts.
@@ -116,6 +121,27 @@ def synth():
     return 0
 
 
+def explore(periods):
+    filelist = write_filelist()
+    found = []
+    for label, nsrc, ntgt, pw, mode, aw, case_period in SYNTH_CASES:
+        for period in periods or [case_period]:
+            print(f"explore {label} at {period} ns", flush=True)
+            try:
+                out = vivado(SYNTH_TCL, f"{filelist} {label} {nsrc} {ntgt} {pw} {mode} {aw} {period}", r"^RESULT ")
+            except RuntimeError as e:
+                print(f"  {e}".splitlines()[0], flush=True)
+                continue
+            line = re.search(r"^RESULT .*$", out, re.M).group(0).strip()
+            print("  " + line, flush=True)
+            found.append(line)
+    print()
+    print("explore (not a result, nothing written):")
+    for line in found:
+        print(line)
+    return 0
+
+
 # ---------------------------------------------------------------- netlist
 
 def testbench_for_netlist(gen):
@@ -203,7 +229,10 @@ def netlist():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("synth", "netlist"):
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "explore":
+        sys.exit(explore([float(x) for x in sys.argv[2:]]))
+    if len(sys.argv) != 2 or cmd not in ("synth", "netlist"):
         print(__doc__)
         sys.exit(2)
-    sys.exit(synth() if sys.argv[1] == "synth" else netlist())
+    sys.exit(synth() if cmd == "synth" else netlist())

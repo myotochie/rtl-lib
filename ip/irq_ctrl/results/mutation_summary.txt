@@ -11,7 +11,7 @@ I6 gateway forwards while the source is in service: CAUGHT: irq_ctrl_tb: irq_o d
 I7 edge sources treated as level: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I8 edge during service not remembered: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I9 held edge not cleared when forwarded: CAUGHT: irq_ctrl_tb: irq_o differs from the model
-I10 higher ID wins a priority tie: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I10 higher ID wins a priority tie: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 15
 I11 priority equal to the threshold interrupts: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I12 arbitration ignores the enables: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I13 arbitration on the current state (one cycle late): CAUGHT: irq_ctrl_tb: irq_o differs from the model
@@ -26,5 +26,6 @@ I21 source high during reset seen as an edge: CAUGHT: irq_ctrl_tb: s_axi_rdata_o
 I22 claimed ID taken from the wrong rdata bits: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I23 SRC_MODE read right to left: CAUGHT: irq_ctrl_tb: irq_o differs from the model
 I24 sources shifted by one ID: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 0
+I25 a source that is not eligible still beats a lower ID: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 15
 
-24 of 24 mutants caught
+25 of 25 mutants caught

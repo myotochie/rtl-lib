@@ -29,10 +29,18 @@ package irq_ctrl_pkg is
   -- REG_ACCESS string of reg_bank: n characters 'R'.
   function all_read_only(n : integer) return string;
 
-  -- Arbitration: 32 keys indexed by source ID; key 0 means "not eligible".
-  type key_array_t is array (0 to 31) of unsigned(MAX_PRIO - 1 downto 0);
-  -- ID with the largest key, lowest ID among equal keys, 0 if every key is 0. Balanced tree.
-  function best_id(keys : key_array_t) return unsigned;
+  -- Priorities indexed by source ID (ID 0 unused).
+  type prio_array_t is array (0 to 31) of unsigned(MAX_PRIO - 1 downto 0);
+
+  -- Arbitration matrix (SPEC section 7): ge(i)(j) = '1' when source i wins against source j
+  -- on priority alone, defined for 1 <= i < j <= n: prio(i) >= prio(j) (the lower ID wins ties).
+  -- It does not depend on the target, so it is computed once for all targets.
+  type ge_matrix_t is array (0 to 31) of std_logic_vector(0 to 31);
+  function prio_ge(prio : prio_array_t; n : integer) return ge_matrix_t;
+
+  -- Winner among the eligible sources (elig bit i for ID i, 1 <= i <= n): the source that no
+  -- other eligible source beats, encoded as its ID; 0 when no source is eligible.
+  function winner(elig : std_logic_vector(31 downto 0); ge : ge_matrix_t; n : integer) return unsigned;
 
 end package irq_ctrl_pkg;
 
@@ -90,33 +98,47 @@ package body irq_ctrl_pkg is
     return s;
   end function;
 
-  function best_id(keys : key_array_t) return unsigned is
-    type id_array_t is array (0 to 31) of unsigned(4 downto 0);
-    variable k  : key_array_t := keys;
-    variable id : id_array_t;
-    variable w  : integer;
+  function prio_ge(prio : prio_array_t; n : integer) return ge_matrix_t is
+    variable ge : ge_matrix_t := (others => (others => '0'));
   begin
-    for i in 0 to 31 loop
-      id(i) := to_unsigned(i, 5);
-    end loop;
-    -- Level l halves the candidates: node p takes the right child (2p+1) only if its key is
-    -- strictly larger, so the left (lower) ID wins ties. In place: p <= 2p.
-    w := 16;
-    for l in 0 to 4 loop
-      for p in 0 to 15 loop
-        if p < w then
-          if k(2 * p + 1) > k(2 * p) then
-            k(p)  := k(2 * p + 1);
-            id(p) := id(2 * p + 1);
-          else
-            k(p)  := k(2 * p);
-            id(p) := id(2 * p);
-          end if;
+    for i in 1 to 31 loop
+      for j in i + 1 to 31 loop
+        if j <= n and prio(i) >= prio(j) then
+          ge(i)(j) := '1';
         end if;
       end loop;
-      w := w / 2;
     end loop;
-    return id(0);
+    return ge;
+  end function;
+
+  function winner(elig : std_logic_vector(31 downto 0); ge : ge_matrix_t; n : integer) return unsigned is
+    variable win : std_logic_vector(31 downto 0) := (others => '0');
+    variable id  : unsigned(4 downto 0) := (others => '0');
+  begin
+    -- Source i survives against every other eligible source j: j < i must not win on
+    -- priority (ge(j)(i) = 0), j > i must lose (ge(i)(j) = 1). Exactly one survivor when
+    -- some source is eligible, since the order is total.
+    for i in 1 to 31 loop
+      if i <= n then
+        win(i) := elig(i);
+        for j in 1 to 31 loop
+          if j <= n and j < i then
+            win(i) := win(i) and not (elig(j) and ge(j)(i));
+          elsif j <= n and j > i then
+            win(i) := win(i) and not (elig(j) and not ge(i)(j));
+          end if;
+        end loop;
+      end if;
+    end loop;
+    -- One-hot to binary: bit b of the ID is the OR of the winners whose ID has bit b set.
+    for b in 0 to 4 loop
+      for i in 1 to 31 loop
+        if (i / 2 ** b) mod 2 = 1 and win(i) = '1' then
+          id(b) := '1';
+        end if;
+      end loop;
+    end loop;
+    return id;
   end function;
 
 end package body irq_ctrl_pkg;

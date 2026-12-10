@@ -63,4 +63,4 @@ python scripts/vivado_irq_ctrl.py netlist   # results/netlist_summary.txt
 
 ## Status
 
-Simulation: 9 configurations and 10 illegal values (`results/sim_summary.txt`). Mutation check: 24 of 24 caught (`results/mutation_summary.txt`). Synthesis and post-synthesis netlist: not run yet. Formal: not yet (SPEC section 10, issue #11).
+Simulation: 9 configurations and 10 illegal values (`results/sim_summary.txt`). Mutation check: 25 of 25 caught (`results/mutation_summary.txt`). Synthesis and post-synthesis netlist: not run yet. Formal: not yet (SPEC section 10, issue #11).

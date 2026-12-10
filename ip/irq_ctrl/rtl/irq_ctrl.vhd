@@ -77,7 +77,7 @@ begin
 
     subtype word_t is std_logic_vector(31 downto 0);
     type word_array_t is array (0 to NUM_TGT - 1) of word_t;
-    type prio_array_t is array (0 to NUM_TGT - 1) of unsigned(MAX_PRIO - 1 downto 0);
+    type thr_array_t is array (0 to NUM_TGT - 1) of unsigned(MAX_PRIO - 1 downto 0);
     type id_array_t is array (0 to NUM_TGT - 1) of unsigned(4 downto 0);
 
     -- Bit i set for each implemented source ID i (bit 0, ID 0, never set).
@@ -112,9 +112,9 @@ begin
     signal active_q  : word_t := (others => '0');
     signal held_q    : word_t := (others => '0');
     signal prev_q    : word_t := (others => '0');
-    signal prio_q    : key_array_t := (others => (others => '0'));
+    signal prio_q    : prio_array_t := (others => (others => '0'));
     signal en_q      : word_array_t := (others => (others => '0'));
-    signal thr_q     : prio_array_t := (others => (others => '0'));
+    signal thr_q     : thr_array_t := (others => (others => '0'));
     signal best_q    : id_array_t := (others => (others => '0'));
     signal irq_q     : std_logic_vector(NUM_TGT - 1 downto 0) := (others => '0');
 
@@ -157,12 +157,12 @@ begin
       variable claim_v, comp_v       : word_t;
       variable rise_v, req_v, set_v  : word_t;
       variable pend_d, act_d, held_d : word_t;
-      variable prio_d                : key_array_t;
+      variable prio_d                : prio_array_t;
       variable en_d                  : word_array_t;
-      variable thr_d                 : prio_array_t;
-      variable keys                  : key_array_t;
+      variable thr_d                 : thr_array_t;
+      variable ge                    : ge_matrix_t;
+      variable elig                  : word_t;
       variable id                    : integer;
-      variable best                  : unsigned(4 downto 0);
     begin
       if rising_edge(clk_i) then
         -- Claim: the ID returned by the read of a CLAIM register, in the cycle after it.
@@ -223,17 +223,17 @@ begin
         end loop;
 
         -- Arbitration on the next state, so that best_q and irq_q match the state registers.
+        -- The priority comparisons are shared by all targets (SPEC section 7).
+        ge := prio_ge(prio_d, NUM_SRC);
         for t in 0 to NUM_TGT - 1 loop
-          for i in 0 to 31 loop
+          elig := (others => '0');
+          for i in 1 to NUM_SRC loop
             if pend_d(i) = '1' and en_d(t)(i) = '1' and prio_d(i) > thr_d(t) then
-              keys(i) := prio_d(i);
-            else
-              keys(i) := (others => '0');
+              elig(i) := '1';
             end if;
           end loop;
-          best := best_id(keys);
-          best_q(t) <= best;
-          if best /= 0 then
+          best_q(t) <= winner(elig, ge, NUM_SRC);
+          if elig /= (elig'range => '0') then
             irq_q(t) <= '1';
           else
             irq_q(t) <= '0';

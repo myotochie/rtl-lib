@@ -99,7 +99,7 @@ MUTANTS = {
             "irq_ctrl.vhd", "held_d := ((held_q and not set_v) or (rise_v and active_q)) and EDGE_M;",
             "held_d := (held_q or (rise_v and active_q)) and EDGE_M;"),
         "I10 higher ID wins a priority tie": (
-            "irq_ctrl_pkg.vhd", "if k(2 * p + 1) > k(2 * p) then", "if k(2 * p + 1) >= k(2 * p) then"),
+            "irq_ctrl_pkg.vhd", "if j <= n and prio(i) >= prio(j) then", "if j <= n and prio(i) > prio(j) then"),
         "I11 priority equal to the threshold interrupts": (
             "irq_ctrl.vhd", "prio_d(i) > thr_d(t) then", "prio_d(i) >= thr_d(t) then"),
         "I12 arbitration ignores the enables": (
@@ -119,7 +119,7 @@ MUTANTS = {
         "I18 PENDING register shows the in-service bits": (
             "irq_ctrl.vhd", "32 * REG_PENDING) := pending_q and SRC_M;", "32 * REG_PENDING) := active_q and SRC_M;"),
         "I19 irq_o raised by any pending source": (
-            "irq_ctrl.vhd", "if best /= 0 then", "if (pend_d and SRC_M) /= x\"00000000\" then"),
+            "irq_ctrl.vhd", "if elig /= (elig'range => '0') then", "if (pend_d and SRC_M) /= x\"00000000\" then"),
         "I20 reset does not clear the enables": (
             "irq_ctrl.vhd", "en_q      <= (others => (others => '0'));", "null;"),
         "I21 source high during reset seen as an edge": (
@@ -132,6 +132,9 @@ MUTANTS = {
             "irq_ctrl_pkg.vhd", "return mode(mode'low + i - 1);", "return mode(mode'high - i + 1);"),
         "I24 sources shifted by one ID": (
             "irq_ctrl.vhd", "resize(unsigned(irq_src_i & '0'), 32)", "resize(unsigned(irq_src_i), 32)"),
+        "I25 a source that is not eligible still beats a lower ID": (
+            "irq_ctrl_pkg.vhd", "win(i) := win(i) and not (elig(j) and ge(j)(i));",
+            "win(i) := win(i) and not ge(j)(i);"),
     },
     "reg_bank": {
         "B1 awready ignores the pending response": (
