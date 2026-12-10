@@ -21,6 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ip_deps import rtl_files
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -57,9 +59,6 @@ def uart_cfg(baud, data_bits, parity, stop_bits, clk=100_000_000, words=40):
              STOP_BITS=stop_bits, WORDS=words)
 
 
-def compile_order(ip):
-    """Packages first, then sub-entities, then the top entity (named like the IP)."""
-    return lambda p: (0 if p.stem.endswith("_pkg") else 2 if p.stem == ip else 1, p.name)
 
 def crc_cfgs():
     """CRC catalogue (ip/crc/model/crc_model.py): every algorithm at two data widths,
@@ -109,6 +108,7 @@ def reg_bank_cfgs():
         g(ADDR_WIDTH=8, NUM_REGS=64, REG_ACCESS="WRCW" * 16, REG_RESET=reset(64), TRANSACTIONS=2500),
         g(ADDR_WIDTH=12, NUM_REGS=64, REG_ACCESS="W" * 64, TRANSACTIONS=2500),
     ]
+
 
 
 # Generics of each simulated configuration (SPEC section 9 of each IP).
@@ -217,7 +217,7 @@ def main() -> int:
         print("ghdl not found in PATH. Install GHDL and reopen the terminal.")
         return 2
 
-    rtl = sorted(ip_dir.glob("rtl/*.vhd"), key=compile_order(ip))
+    rtl = rtl_files(ip)   # dependencies first (scripts/ip_deps.py)
     tb = sorted(ip_dir.glob("tb/*.vhd"))
     work = ROOT / "build" / "ghdl" / ip
     work.mkdir(parents=True, exist_ok=True)

@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ip_deps import rtl_files
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # name: (RTL file, text to replace, replacement). The text must occur in the RTL file.
@@ -361,9 +363,6 @@ GENERICS = {
 }
 
 
-def compile_order(ip):
-    """Packages first, then sub-entities, then the top entity (named like the IP)."""
-    return lambda p: (0 if p.stem.endswith("_pkg") else 2 if p.stem == ip else 1, p.name)
 
 
 def run(cmd):
@@ -387,7 +386,7 @@ def main() -> int:
         return 2
 
     ip_dir = ROOT / "ip" / ip
-    rtl = sorted(ip_dir.glob("rtl/*.vhd"), key=compile_order(ip))
+    rtl = rtl_files(ip)   # dependencies first; mutants only touch the IP's own files
     tb = sorted(ip_dir.glob("tb/*.vhd"))
     tb_unit = f"{ip}_tb"
 
@@ -404,7 +403,8 @@ def main() -> int:
         mutated = work / fname
         mutated.write_text(original.replace(old, new, 1), encoding="utf-8", newline="\n")
 
-        files = [str(mutated if p.name == fname else p) for p in rtl] + [str(p) for p in tb]
+        target = ip_dir / "rtl" / fname
+        files = [str(mutated if p == target else p) for p in rtl] + [str(p) for p in tb]
         res = run(["ghdl", "-a", "--std=08", f"--workdir={work}"] + files)
         if res.returncode != 0:
             print(f"{name}: ANALYSIS ERROR, fix the mutant\n{res.stderr[:400]}")

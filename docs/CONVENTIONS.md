@@ -98,3 +98,26 @@ exception in the IP's `SPEC.md`, with a reason and a tracking issue.
    has its reproduction command next to it.
 10. **Limits written down.** The spec lists what does not work and what was not verified.
 11. **Release.** CHANGELOG entry, README status table updated, CI green on `main`, tag `vX.Y.Z` pushed.
+## 11. Dependencies between IPs
+
+An IP may instantiate another IP of the library (for example `irq_ctrl` uses `reg_bank` as its
+bus front end). The rules:
+
+1. **Declared.** The dependency is listed in `scripts/ip_deps.py` (`DEPS`) and on the
+   `**Dependencies:**` line at the top of the IP's `SPEC.md`, with the version of the dependency
+   (`**Dependencies:** reg_bank 0.6.0`). An IP without dependencies needs no such line.
+2. **Released.** The version named is the one in the dependency's `SPEC.md`, which is a released
+   version. A change to the dependency is a change to its own `SPEC.md`, released on its own.
+3. **RTL only, unmodified.** Only the files in the dependency's `rtl/` are used, compiled from their
+   own folder: the top entity and its package. No copy, no edit, no `tb/` or `model/` file, no
+   internal sub-entity.
+4. **No cycle.** The dependency graph is acyclic.
+5. **Compiled by the scripts.** `run_sim.py`, `mutation_check.py`, `lint.py` and the Vivado drivers
+   take their file list from `ip_deps.rtl_files()`: the dependencies first, in their compile order,
+   then the IP. Mutants are injected only in the IP's own files.
+6. **Verified as a whole.** The IP's testbench checks the IP through its own ports, including the
+   behavior that comes from the dependency. CI simulates every IP, so a change to a dependency
+   reruns the tests of every IP that uses it.
+
+`scripts/check_structure.py` checks rules 1, 2, 3 (every `entity work.X` and `use work.X` in `rtl/`
+names a unit of the IP or of a declared dependency) and 4.

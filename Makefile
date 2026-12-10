@@ -5,11 +5,7 @@ check: structure lint
 structure:
 > python3 scripts/check_structure.py
 lint:
-> @mkdir -p build/lint
-> @for ip in $(IPS); do \
->   ghdl -i --std=08 --workdir=build/lint ip/$$ip/rtl/*.vhd && \
->   ghdl -m --std=08 --workdir=build/lint $$ip || exit 1; \
-> done; echo "lint: VHDL OK"
+> python3 scripts/lint.py $(IPS)
 sim:
 > @for ip in $(IPS); do python3 scripts/run_sim.py $$ip || exit 1; done
 mutation:
