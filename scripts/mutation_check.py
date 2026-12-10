@@ -74,6 +74,65 @@ MUTANTS = {
             "",
         ),
     },
+    "irq_ctrl": {
+        "I1 claim does not clear pending": (
+            "irq_ctrl.vhd", "pend_d := set_v or (pending_q and not claim_v);", "pend_d := set_v or pending_q;"),
+        "I2 claim does not set in service": (
+            "irq_ctrl.vhd", "act_d  := claim_v or (active_q and not comp_v);", "act_d  := active_q and not comp_v;"),
+        "I3 completion accepted for a source not enabled for the target": (
+            "irq_ctrl.vhd", "if en_q(t)(id) = '1' then", "if true then"),
+        "I4 completion ignores wstrb(0)": (
+            "irq_ctrl.vhd", "if rb_wr(reg_claim(t)) = '1' and rb_wstrb(0) = '1' then",
+            "if rb_wr(reg_claim(t)) = '1' then"),
+        "I5 completion ID taken from 5 bits": (
+            "irq_ctrl.vhd", "id := to_integer(unsigned(rb_wdata(7 downto 0)));",
+            "id := to_integer(unsigned(rb_wdata(4 downto 0)));"),
+        "I6 gateway forwards while the source is in service": (
+            "irq_ctrl.vhd", "set_v  := req_v and not pending_q and not active_q;", "set_v  := req_v and not pending_q;"),
+        "I7 edge sources treated as level": (
+            "irq_ctrl.vhd", "req_v  := (src and SRC_M and not EDGE_M) or ((rise_v or held_q) and EDGE_M);",
+            "req_v  := src and SRC_M;"),
+        "I8 edge during service not remembered": (
+            "irq_ctrl.vhd", "held_d := ((held_q and not set_v) or (rise_v and active_q)) and EDGE_M;",
+            "held_d := (held_q and not set_v) and EDGE_M;"),
+        "I9 held edge not cleared when forwarded": (
+            "irq_ctrl.vhd", "held_d := ((held_q and not set_v) or (rise_v and active_q)) and EDGE_M;",
+            "held_d := (held_q or (rise_v and active_q)) and EDGE_M;"),
+        "I10 higher ID wins a priority tie": (
+            "irq_ctrl_pkg.vhd", "if k(2 * p + 1) > k(2 * p) then", "if k(2 * p + 1) >= k(2 * p) then"),
+        "I11 priority equal to the threshold interrupts": (
+            "irq_ctrl.vhd", "prio_d(i) > thr_d(t) then", "prio_d(i) >= thr_d(t) then"),
+        "I12 arbitration ignores the enables": (
+            "irq_ctrl.vhd", "if pend_d(i) = '1' and en_d(t)(i) = '1' and", "if pend_d(i) = '1' and"),
+        "I13 arbitration on the current state (one cycle late)": (
+            "irq_ctrl.vhd", "if pend_d(i) = '1' and en_d(t)(i) = '1' and", "if pending_q(i) = '1' and en_d(t)(i) = '1' and"),
+        "I14 priority bits above PRIO_WIDTH stored": (
+            "irq_ctrl.vhd", "prio_d(4 * j + b) := unsigned(rb_wdata(8 * b + 7 downto 8 * b)) and PRIO_MASK;",
+            "prio_d(4 * j + b) := unsigned(rb_wdata(8 * b + 7 downto 8 * b));"),
+        "I15 threshold written without wstrb(0)": (
+            "irq_ctrl.vhd", "if rb_wr(reg_threshold(t)) = '1' and rb_wstrb(0) = '1' then",
+            "if rb_wr(reg_threshold(t)) = '1' then"),
+        "I16 enable byte strobes ignored": (
+            "irq_ctrl.vhd", "if rb_wstrb(i / 8) = '1' then", "if true then"),
+        "I17 every CLAIM register reads target 0": (
+            "irq_ctrl.vhd", ":= std_logic_vector(best_q(t));", ":= std_logic_vector(best_q(0));"),
+        "I18 PENDING register shows the in-service bits": (
+            "irq_ctrl.vhd", "32 * REG_PENDING) := pending_q and SRC_M;", "32 * REG_PENDING) := active_q and SRC_M;"),
+        "I19 irq_o raised by any pending source": (
+            "irq_ctrl.vhd", "if best /= 0 then", "if (pend_d and SRC_M) /= x\"00000000\" then"),
+        "I20 reset does not clear the enables": (
+            "irq_ctrl.vhd", "en_q      <= (others => (others => '0'));", "null;"),
+        "I21 source high during reset seen as an edge": (
+            "irq_ctrl.vhd", "-- prev_q follows the sources: a source high during reset is not an edge.",
+            "prev_q    <= (others => '0');"),
+        "I22 claimed ID taken from the wrong rdata bits": (
+            "irq_ctrl.vhd", "claim_v(to_integer(unsigned(rdata(4 downto 0)))) := '1';",
+            "claim_v(to_integer(unsigned(rdata(5 downto 1)))) := '1';"),
+        "I23 SRC_MODE read right to left": (
+            "irq_ctrl_pkg.vhd", "return mode(mode'low + i - 1);", "return mode(mode'high - i + 1);"),
+        "I24 sources shifted by one ID": (
+            "irq_ctrl.vhd", "resize(unsigned(irq_src_i & '0'), 32)", "resize(unsigned(irq_src_i), 32)"),
+    },
     "reg_bank": {
         "B1 awready ignores the pending response": (
             "reg_bank.vhd", "awready <= not aw_full and not bvalid;", "awready <= not aw_full;"),
@@ -331,6 +390,12 @@ GENERICS = {
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=10000", "RD_PS=10000", "RD_PHASE_PS=3000"],
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=10000", "RD_PS=7000", "RD_PHASE_PS=1234"],
         ["WIDTH=8", "DEPTH=16", "SYNC_STAGES=2", "WR_PS=7000", "RD_PS=10000", "RD_PHASE_PS=555"],
+    ],
+    "irq_ctrl": [
+        ["NUM_SRC=8", "NUM_TGT=2", "PRIO_WIDTH=3", "SRC_MODE=LELELELE", "ADDR_WIDTH=6", "SEED=2"],
+        ["NUM_SRC=16", "NUM_TGT=4", "PRIO_WIDTH=8", "SRC_MODE=LLLLEEEELLLLEEEE", "ADDR_WIDTH=8", "SEED=6"],
+        ["NUM_SRC=31", "NUM_TGT=2", "PRIO_WIDTH=2", "SRC_MODE=" + "LE" * 15 + "L", "ADDR_WIDTH=7", "SEED=3",
+         "TRANSACTIONS=3000"],
     ],
     "reg_bank": [
         ["ADDR_WIDTH=8", "NUM_REGS=4", "REG_ACCESS=WRCW",

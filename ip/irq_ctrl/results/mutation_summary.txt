@@ -1,0 +1,30 @@
+irq_ctrl: mutation check
+
+Command: python scripts/mutation_check.py irq_ctrl
+
+I1 claim does not clear pending: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I2 claim does not set in service: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I3 completion accepted for a source not enabled for the target: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I4 completion ignores wstrb(0): CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I5 completion ID taken from 5 bits: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 15
+I6 gateway forwards while the source is in service: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I7 edge sources treated as level: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I8 edge during service not remembered: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I9 held edge not cleared when forwarded: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I10 higher ID wins a priority tie: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I11 priority equal to the threshold interrupts: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I12 arbitration ignores the enables: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I13 arbitration on the current state (one cycle late): CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I14 priority bits above PRIO_WIDTH stored: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 4
+I15 threshold written without wstrb(0): CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I16 enable byte strobes ignored: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I17 every CLAIM register reads target 0: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 15
+I18 PENDING register shows the in-service bits: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 0
+I19 irq_o raised by any pending source: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I20 reset does not clear the enables: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 10
+I21 source high during reset seen as an edge: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 0
+I22 claimed ID taken from the wrong rdata bits: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I23 SRC_MODE read right to left: CAUGHT: irq_ctrl_tb: irq_o differs from the model
+I24 sources shifted by one ID: CAUGHT: irq_ctrl_tb: s_axi_rdata_o differs from the model at register 0
+
+24 of 24 mutants caught

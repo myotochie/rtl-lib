@@ -110,6 +110,21 @@ def reg_bank_cfgs():
     ]
 
 
+def irq_ctrl_cfgs():
+    """Sources 1 to 31, targets 1 to 8, priority widths 1 to 8, level, edge and mixed
+    gateways, minimum and maximum ADDR_WIDTH (SPEC section 9)."""
+    return [
+        g(NUM_SRC=8, NUM_TGT=2, PRIO_WIDTH=3, SRC_MODE="LLLLLLLL", ADDR_WIDTH=8),
+        g(NUM_SRC=8, NUM_TGT=2, PRIO_WIDTH=3, SRC_MODE="LELELELE", ADDR_WIDTH=6),
+        g(NUM_SRC=1, NUM_TGT=1, PRIO_WIDTH=1, SRC_MODE="L", ADDR_WIDTH=6),
+        g(NUM_SRC=2, NUM_TGT=1, PRIO_WIDTH=1, SRC_MODE="EE", ADDR_WIDTH=32, TRANSACTIONS=4000),
+        g(NUM_SRC=5, NUM_TGT=3, PRIO_WIDTH=2, SRC_MODE="EEEEE", ADDR_WIDTH=7),
+        g(NUM_SRC=16, NUM_TGT=4, PRIO_WIDTH=8, SRC_MODE="LLLLEEEELLLLEEEE", ADDR_WIDTH=8),
+        g(NUM_SRC=31, NUM_TGT=1, PRIO_WIDTH=3, SRC_MODE="L" * 31, ADDR_WIDTH=6, TRANSACTIONS=4000),
+        g(NUM_SRC=31, NUM_TGT=4, PRIO_WIDTH=5, SRC_MODE="LE" * 15 + "L", ADDR_WIDTH=12, TRANSACTIONS=4000),
+        g(NUM_SRC=12, NUM_TGT=8, PRIO_WIDTH=4, SRC_MODE="LLLEEELLLEEE", ADDR_WIDTH=8, TRANSACTIONS=4000),
+    ]
+
 
 # Generics of each simulated configuration (SPEC section 9 of each IP).
 CONFIGS = {
@@ -122,6 +137,7 @@ CONFIGS = {
     ),
     "crc": crc_cfgs(),
     "reg_bank": reg_bank_cfgs(),
+    "irq_ctrl": irq_ctrl_cfgs(),
     # 100 MHz clock: BIT_CLKS 16, 20, 33, 100, then 48 MHz and 868 (115200 baud) for realistic values.
     "uart": [
         uart_cfg(6_250_000, 8, 0, 1),
@@ -174,6 +190,18 @@ ILLEGAL = {
         (g(REG_RESET="1234"), "reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits"),
         (g(NUM_REGS=1, REG_ACCESS="W", REG_RESET="0000000g"),
          "reg_bank: REG_RESET must be empty or 8 * NUM_REGS hexadecimal digits"),
+    ],
+    "irq_ctrl": [
+        (g(NUM_SRC=0), "irq_ctrl: NUM_SRC must be 1 to 31"),
+        (g(NUM_SRC=32, SRC_MODE="L" * 32), "irq_ctrl: NUM_SRC must be 1 to 31"),
+        (g(NUM_TGT=0), "irq_ctrl: NUM_TGT must be 1 to 8"),
+        (g(NUM_TGT=9, ADDR_WIDTH=9), "irq_ctrl: NUM_TGT must be 1 to 8"),
+        (g(PRIO_WIDTH=0), "irq_ctrl: PRIO_WIDTH must be 1 to 8"),
+        (g(PRIO_WIDTH=9), "irq_ctrl: PRIO_WIDTH must be 1 to 8"),
+        (g(SRC_MODE="LLLLLLL"), "irq_ctrl: SRC_MODE must have NUM_SRC characters"),
+        (g(SRC_MODE="LLLLLLLX"), "irq_ctrl: SRC_MODE characters must be L or E"),
+        (g(ADDR_WIDTH=33), "irq_ctrl: ADDR_WIDTH must be 3 to 32"),
+        (g(NUM_TGT=3, ADDR_WIDTH=6), "irq_ctrl: ADDR_WIDTH too small for the register map"),
     ],
     "uart": [
         (g(BAUD=50_000_000), "uart: BIT_CLKS (CLK_FREQ_HZ / BAUD) must be 16 to 65535"),
@@ -234,7 +262,7 @@ def main() -> int:
     ok_all = True
 
     for index, gen in enumerate(CONFIGS[ip]):
-        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc", "reg_bank") else gen
+        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc", "reg_bank", "irq_ctrl") else gen
         res = run(sim_cmd(work, tb_unit, gen), ROOT)
         out = res.stdout + res.stderr
         passed = res.returncode == 0 and "TEST PASSED" in out

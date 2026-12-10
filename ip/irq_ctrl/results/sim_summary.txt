@@ -1,0 +1,42 @@
+irq_ctrl: simulation summary
+
+Command: python scripts/run_sim.py irq_ctrl
+
+NUM_SRC=8 NUM_TGT=2 PRIO_WIDTH=3 SRC_MODE=LLLLLLLL ADDR_WIDTH=8 SEED=1: PASS
+    coverage: claims_nonzero_t0=95 claims_zero=708 sources_claimed=8 tie=8 threshold_masked=253 complete_ok=189 complete_ignored=224 complete_bad_id=158 level_again=87 edge_held=0 edge_merged=0 claim_complete_same_edge=3 strb_partial=147 unmapped_read=78 unmapped_write=255 B_stall=144 R_stall=144 reset_pending=2
+
+NUM_SRC=8 NUM_TGT=2 PRIO_WIDTH=3 SRC_MODE=LELELELE ADDR_WIDTH=6 SEED=2: PASS
+    coverage: claims_nonzero_t0=83 claims_zero=714 sources_claimed=8 tie=8 threshold_masked=516 complete_ok=190 complete_ignored=289 complete_bad_id=220 level_again=42 edge_held=537 edge_merged=652 claim_complete_same_edge=4 strb_partial=153 unmapped_read=0 unmapped_write=0 B_stall=148 R_stall=141 reset_pending=2
+
+NUM_SRC=1 NUM_TGT=1 PRIO_WIDTH=1 SRC_MODE=L ADDR_WIDTH=6 SEED=3: PASS
+    coverage: claims_nonzero_t0=39 claims_zero=812 sources_claimed=1 tie=0 threshold_masked=44 complete_ok=38 complete_ignored=428 complete_bad_id=414 level_again=17 edge_held=0 edge_merged=0 claim_complete_same_edge=0 strb_partial=123 unmapped_read=77 unmapped_write=247 B_stall=152 R_stall=142 reset_pending=2
+
+NUM_SRC=2 NUM_TGT=1 PRIO_WIDTH=1 SRC_MODE=EE ADDR_WIDTH=32 TRANSACTIONS=4000 SEED=4: PASS
+    coverage: claims_nonzero_t0=221 claims_zero=2072 sources_claimed=2 tie=14 threshold_masked=313 complete_ok=221 complete_ignored=904 complete_bad_id=764 level_again=0 edge_held=403 edge_merged=1164 claim_complete_same_edge=1 strb_partial=343 unmapped_read=224 unmapped_write=640 B_stall=401 R_stall=375 reset_pending=2
+
+NUM_SRC=5 NUM_TGT=3 PRIO_WIDTH=2 SRC_MODE=EEEEE ADDR_WIDTH=7 SEED=5: PASS
+    coverage: claims_nonzero_t0=64 claims_zero=754 sources_claimed=5 tie=6 threshold_masked=85 complete_ok=179 complete_ignored=277 complete_bad_id=206 level_again=0 edge_held=651 edge_merged=817 claim_complete_same_edge=6 strb_partial=121 unmapped_read=79 unmapped_write=242 B_stall=139 R_stall=150 reset_pending=2
+
+NUM_SRC=16 NUM_TGT=4 PRIO_WIDTH=8 SRC_MODE=LLLLEEEELLLLEEEE ADDR_WIDTH=8 SEED=6: PASS
+    coverage: claims_nonzero_t0=51 claims_zero=795 sources_claimed=16 tie=16 threshold_masked=603 complete_ok=163 complete_ignored=244 complete_bad_id=149 level_again=26 edge_held=1290 edge_merged=1046 claim_complete_same_edge=2 strb_partial=126 unmapped_read=75 unmapped_write=254 B_stall=146 R_stall=149 reset_pending=2
+
+NUM_SRC=31 NUM_TGT=1 PRIO_WIDTH=3 SRC_MODE=LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL ADDR_WIDTH=6 TRANSACTIONS=4000 SEED=7: PASS
+    coverage: claims_nonzero_t0=620 claims_zero=1689 sources_claimed=31 tie=95 threshold_masked=2764 complete_ok=559 complete_ignored=489 complete_bad_id=253 level_again=256 edge_held=0 edge_merged=0 claim_complete_same_edge=10 strb_partial=358 unmapped_read=205 unmapped_write=655 B_stall=419 R_stall=360 reset_pending=2
+
+NUM_SRC=31 NUM_TGT=4 PRIO_WIDTH=5 SRC_MODE=LELELELELELELELELELELELELELELEL ADDR_WIDTH=12 TRANSACTIONS=4000 SEED=8: PASS
+    coverage: claims_nonzero_t0=141 claims_zero=1894 sources_claimed=31 tie=47 threshold_masked=991 complete_ok=557 complete_ignored=557 complete_bad_id=291 level_again=121 edge_held=8300 edge_merged=3993 claim_complete_same_edge=13 strb_partial=345 unmapped_read=212 unmapped_write=615 B_stall=400 R_stall=392 reset_pending=2
+
+NUM_SRC=12 NUM_TGT=8 PRIO_WIDTH=4 SRC_MODE=LLLEEELLLEEE ADDR_WIDTH=8 TRANSACTIONS=4000 SEED=9: PASS
+    coverage: claims_nonzero_t0=60 claims_zero=2014 sources_claimed=12 tie=34 threshold_masked=1200 complete_ok=492 complete_ignored=685 complete_bad_id=446 level_again=103 edge_held=2608 edge_merged=2170 claim_complete_same_edge=10 strb_partial=349 unmapped_read=204 unmapped_write=619 B_stall=409 R_stall=407 reset_pending=2
+
+Illegal parameters (the run must fail with the expected message):
+  NUM_SRC=0: REJECTED
+  NUM_SRC=32 SRC_MODE=LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL: REJECTED
+  NUM_TGT=0: REJECTED
+  NUM_TGT=9 ADDR_WIDTH=9: REJECTED
+  PRIO_WIDTH=0: REJECTED
+  PRIO_WIDTH=9: REJECTED
+  SRC_MODE=LLLLLLL: REJECTED
+  SRC_MODE=LLLLLLLX: REJECTED
+  ADDR_WIDTH=33: REJECTED
+  NUM_TGT=3 ADDR_WIDTH=6: REJECTED
