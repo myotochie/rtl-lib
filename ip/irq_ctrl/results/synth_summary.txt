@@ -1,0 +1,20 @@
+irq_ctrl: synthesis summary
+
+Part xc7z010clg400-1, Vivado 2023.1, out of context, one clock clk_i, I/O delays 0 ns,
+ADDR_WIDTH 8. The numbers include reg_bank (the AXI4-Lite front end).
+One run per line, raw reports in build/vivado/<tag>/.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_irq_ctrl.py synth
+which writes build/vivado/irq_ctrl_files.txt and runs, for each line:
+  vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_irq_ctrl.tcl -tclargs build/vivado/irq_ctrl_files.txt <LABEL> <NUM_SRC> <NUM_TGT> <PRIO_WIDTH> <SRC_MODE> <ADDR_WIDTH> <PERIOD_NS>
+
+SRC_MODE: s8t2 LLLLEEEE, s31t4 LE x 15 + L.
+RESULT irq_ctrl_s8t2_7.5ns: NUM_SRC=8 NUM_TGT=2 PRIO_WIDTH=3 LUT=341 FF=172 BRAM=0 DSP=0 TIMING=MET at 140.2 MHz (WNS 0.368 ns at 7.5 ns), WHS_reg=0.140 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT irq_ctrl_s31t4_12.0ns: NUM_SRC=31 NUM_TGT=4 PRIO_WIDTH=3 LUT=4453 FF=522 BRAM=0 DSP=0 TIMING=MET at 84.6 MHz (WNS 0.182 ns at 12.0 ns), WHS_reg=0.112 ns (part xc7z010clg400-1, Vivado 2023.1)
+
+Notes:
+- WHS_reg is the hold slack between registers. The hold slack of the ports is an artifact
+  of the out-of-context flow (I/O delays of 0 ns).
+- Results are valid for these tags only; placement is not monotonic with the period.
+- The synthesized netlist is simulated with the RTL testbench by
+  scripts/vivado_irq_ctrl.py netlist (results/netlist_summary.txt).

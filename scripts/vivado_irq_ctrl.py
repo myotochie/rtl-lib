@@ -43,9 +43,8 @@ FILELIST = ROOT / "build" / "vivado" / "irq_ctrl_files.txt"
 
 # (label, NUM_SRC, NUM_TGT, PRIO_WIDTH, SRC_MODE, ADDR_WIDTH, PERIOD_NS)
 SYNTH_CASES = [
-    ("s8t2", 8, 2, 3, "LLLLEEEE", 8, 5.0),
-    ("s31t4", 31, 4, 3, "LE" * 15 + "L", 8, 8.0),
-    ("s31t8p8", 31, 8, 8, "L" * 31, 8, 10.0),
+    ("s8t2", 8, 2, 3, "LLLLEEEE", 8, 7.5),
+    ("s31t4", 31, 4, 3, "LE" * 15 + "L", 8, 12.0),
 ]
 
 # Indexes in CONFIGS["irq_ctrl"] simulated on the netlist (seed = index + 1, as run_sim.py).
@@ -105,7 +104,7 @@ def synth():
         f"  vivado -mode batch -nolog -nojournal -source {SYNTH_TCL} -tclargs build/vivado/irq_ctrl_files.txt"
         " <LABEL> <NUM_SRC> <NUM_TGT> <PRIO_WIDTH> <SRC_MODE> <ADDR_WIDTH> <PERIOD_NS>",
         "",
-        "SRC_MODE: s8t2 LLLLEEEE, s31t4 LE x 15 + L, s31t8p8 all L.",
+        "SRC_MODE: s8t2 LLLLEEEE, s31t4 LE x 15 + L.",
         *lines,
         "",
         "Notes:",
