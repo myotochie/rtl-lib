@@ -1,6 +1,6 @@
 # irq_ctrl
 
-PLIC-like interrupt controller: 1 to 31 sources with level or edge gateways and programmable priorities, 1 to 8 targets with enable masks, thresholds, interrupt lines and claim/complete registers, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.7.0 (in progress: synthesis results pending).
+PLIC-like interrupt controller: 1 to 31 sources with level or edge gateways and programmable priorities, 1 to 8 targets with enable masks, thresholds, interrupt lines and claim/complete registers, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.7.0 (not released yet).
 
 - Specification: [`spec/SPEC.md`](spec/SPEC.md)
 - RTL: `rtl/irq_ctrl_pkg.vhd`, `rtl/irq_ctrl.vhd` (VHDL-2008), plus `ip/reg_bank/rtl/` (dependency)
@@ -63,4 +63,4 @@ python scripts/vivado_irq_ctrl.py netlist   # results/netlist_summary.txt
 
 ## Status
 
-Simulation: 9 configurations and 10 illegal values (`results/sim_summary.txt`). Mutation check: 25 of 25 caught (`results/mutation_summary.txt`). Synthesis and post-synthesis netlist: not run yet. Formal: not yet (SPEC section 10, issue #11).
+Simulation: 9 configurations and 10 illegal values (`results/sim_summary.txt`). Mutation check: 25 of 25 caught (`results/mutation_summary.txt`). Post-synthesis netlist: the testbench passes on 5 configurations (`results/netlist_summary.txt`). Synthesis on `xc7z010clg400-1` (`results/synth_summary.txt`): `TIMING=MET` at 7.5 ns for 8 sources and 2 targets (341 LUT, 172 FF) and at 12.0 ns for 31 sources and 4 targets (4453 LUT, 522 FF); the largest configuration is not measured (SPEC section 10). Formal: not yet (SPEC section 10, issue #11).

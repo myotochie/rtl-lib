@@ -1,6 +1,6 @@
 # irq_ctrl: specification
 
-**Status:** frozen for 0.7.0 (synthesis results pending)
+**Status:** frozen for 0.7.0
 **Version:** 0.7.0
 **Language:** VHDL-2008
 **Dependencies:** reg_bank 0.6.0
@@ -121,7 +121,7 @@ Consequences:
 
 Alternatives discarded:
 
-- A balanced comparison tree per target (each node keeps the child with the larger key, the left one on a tie). This was the first implementation: with the arbitration computed from the next state, the path from a configuration write through the threshold comparison and five tree levels of comparator and multiplexer had 19 logic levels, and `NUM_SRC = 8`, `NUM_TGT = 2` did not meet timing at 5.0 ns (Vivado 2023.1, `xc7z010clg400-1`). The matrix has the same function with a constant depth of a few logic levels.
+- A balanced comparison tree per target (each node keeps the child with the larger key, the left one on a tie). This was the first implementation: with the arbitration computed from the next state, the path from a configuration write through the threshold comparison and five tree levels of comparator and multiplexer had 19 logic levels, and `NUM_SRC = 8`, `NUM_TGT = 2` did not meet timing at 5.0 ns (Vivado 2023.1, `xc7z010clg400-1`). The matrix has the same function with fewer logic levels, but it does not reach 5.0 ns either: the periods reported in section 8 are longer.
 - The PLIC memory map (priorities at `0x000000`, pending at `0x001000`, enables at `0x002000 + 0x80 t`, threshold and claim at `0x200000 + 0x1000 t`). It needs a 26-bit sparse address space, and `reg_bank` is dense (64 registers at most). The compact map keeps the same registers and semantics.
 - `best(t)` computed combinationally from the state for the claim read. It puts the arbitration tree in series with the read multiplexer of `reg_bank`; registering it from the next state gives the same values with the tree alone in the cycle.
 - `best(t)` registered from the current state (one cycle late). After a claim, the next claim (2 cycles later) would read a value computed before the first claim took effect and could return the same source twice.
@@ -135,8 +135,8 @@ Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023
 
 | Metric | Target | Measured | Script |
 |---|---|---|---|
-| fmax | `TIMING=MET` at 5.0 ns for `NUM_SRC = 8`, `NUM_TGT = 2`; at 8.0 ns for `NUM_SRC = 31`, `NUM_TGT = 4` | pending (Vivado run) | `scripts/vivado_irq_ctrl.py synth` |
-| Area | flip-flops about `NUM_SRC * (3 + PRIO_WIDTH + NUM_TGT) + NUM_TGT * (PRIO_WIDTH + 6)` plus `reg_bank` | pending | `scripts/vivado_irq_ctrl.py synth` |
+| fmax | `TIMING=MET` at 7.5 ns for `NUM_SRC = 8`, `NUM_TGT = 2`; at 12.0 ns for `NUM_SRC = 31`, `NUM_TGT = 4` (`PRIO_WIDTH = 3`) | MET at both periods (WNS 0.368 ns and 0.182 ns) | `scripts/vivado_irq_ctrl.py synth` |
+| Area | flip-flops about `NUM_SRC * (3 + PRIO_WIDTH + NUM_TGT) + NUM_TGT * (PRIO_WIDTH + 6)` plus `reg_bank` | 341 LUT, 172 FF (8 sources, 2 targets); 4453 LUT, 522 FF (31 sources, 4 targets); no BRAM, no DSP | `scripts/vivado_irq_ctrl.py synth` |
 | Latency source to `irq_o` | 1 edge | testbench | `scripts/run_sim.py irq_ctrl` |
 | Claim throughput | one claim every 2 cycles (`reg_bank` read rate) | testbench | `scripts/run_sim.py irq_ctrl` |
 
@@ -158,6 +158,7 @@ Self-checking testbench `tb/irq_ctrl_tb.vhd`: a random AXI4-Lite write master an
 | Generics | `NUM_SRC` 1, 8, 31; `NUM_TGT` 1, 2, 4, 8; `PRIO_WIDTH` 1, 3, 8; all level, all edge, mixed; minimum `ADDR_WIDTH` and 32 | |
 | Illegal generics | Each elaboration failure of section 6, with its message | |
 | Testbench quality | `scripts/mutation_check.py irq_ctrl`, every mutant caught | |
+| Synthesized netlist | `scripts/vivado_irq_ctrl.py netlist`: the testbench of this section on the post-synthesis netlist of 5 configurations in xsim | `NUM_SRC` 8 to 31, `NUM_TGT` 2 to 8, `PRIO_WIDTH` 3 to 8, level and mixed sources |
 | Formal | Documented exception, section 10 | |
 
 The coverage items are counted, and the test fails if one is never reached.
@@ -170,7 +171,8 @@ The coverage items are counted, and the test fails if one is never reached.
 - `irq_src_i` must be synchronous to `clk_i`. An asynchronous source needs a two-flop synchronizer outside the IP; an edge source also needs its pulse to last at least one clock cycle.
 - One claim every 2 cycles across all targets (single AXI4-Lite read channel).
 - No privilege levels (`arprot`/`awprot` ignored), no preemption logic (left to the hart).
-- Synthesis results are not measured yet (Vivado run pending), so section 8 has no fmax.
+- The arbitration is a single-cycle path from a configuration write to `best(t)` and `irq_o(t)`, and the comparison matrix grows with the square of `NUM_SRC`: 31 sources cost 4453 LUT and need a longer period than 8 sources (section 8). A faster version would need a pipelined arbitration, hence a longer latency and a different claim timing.
+- Timing and area are measured only for the two cases of section 8. The largest configuration (`NUM_SRC = 31`, `NUM_TGT = 8`, `PRIO_WIDTH = 8`) has no synthesis result: a trial run was stopped after about one hour without completing. 31 sources and 8 targets are each simulated, but not together.
 - Formal proof of the gateway and claim properties (a claimed source is never claimed again before its completion; `irq_o(t)` implies a non-zero claim) is not done; tracked in GitHub issue #11.
 
 ## 11. References

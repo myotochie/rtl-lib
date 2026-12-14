@@ -16,10 +16,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `uart` | v0.4 | VHDL | simulated, 10 configurations with fault injection, 19 mutants | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `synth_summary.txt` | 0.4.0 |
 | `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
 | `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.6.0 |
-| `irq_ctrl` | v0.7 | VHDL, on `reg_bank` | simulated, 9 configurations, 25 mutants | `sim_summary.txt`, `mutation_summary.txt` | in progress |
+| `irq_ctrl` | v0.7 | VHDL, on `reg_bank` | simulated, 9 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.7.0, not released yet |
 
 Current release: `v0.6.0` (adds `reg_bank`: AXI4-Lite slave register bank, 1 to 64 registers with read-write, read-only and write-1-to-clear access, with specification, testbench, mutation check, netlist simulation and synthesis results).
-In progress: `irq_ctrl` (PLIC-like interrupt controller on top of `reg_bank`, synthesis pending). Next: `timer_pwm` (CLINT-like timer); formal proofs of the FIFOs, `uart`, `crc` and `reg_bank`.
+In progress: `irq_ctrl` (PLIC-like interrupt controller on top of `reg_bank`, verified and synthesized, release pending). Next: `timer_pwm` (CLINT-like timer); formal proofs of the FIFOs, `uart`, `crc` and `reg_bank`.
 
 ## Repository layout
 
