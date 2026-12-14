@@ -1,6 +1,6 @@
 # irq_ctrl
 
-PLIC-like interrupt controller: 1 to 31 sources with level or edge gateways and programmable priorities, 1 to 8 targets with enable masks, thresholds, interrupt lines and claim/complete registers, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.7.0 (not released yet).
+PLIC-like interrupt controller: 1 to 31 sources with level or edge gateways and programmable priorities, 1 to 8 targets with enable masks, thresholds, interrupt lines and claim/complete registers, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.7.0.
 
 - Specification: [`spec/SPEC.md`](spec/SPEC.md)
 - RTL: `rtl/irq_ctrl_pkg.vhd`, `rtl/irq_ctrl.vhd` (VHDL-2008), plus `ip/reg_bank/rtl/` (dependency)

@@ -3,7 +3,7 @@
 All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-14
 
 ### Added
 - `irq_ctrl`: PLIC-like interrupt controller, 1 to 31 sources (level or edge gateways,
