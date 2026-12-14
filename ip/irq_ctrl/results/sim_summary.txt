@@ -29,6 +29,9 @@ NUM_SRC=31 NUM_TGT=4 PRIO_WIDTH=5 SRC_MODE=LELELELELELELELELELELELELELELEL ADDR_
 NUM_SRC=12 NUM_TGT=8 PRIO_WIDTH=4 SRC_MODE=LLLEEELLLEEE ADDR_WIDTH=8 TRANSACTIONS=4000 SEED=9: PASS
     coverage: claims_nonzero_t0=60 claims_zero=2014 sources_claimed=12 tie=34 threshold_masked=1200 complete_ok=492 complete_ignored=685 complete_bad_id=446 level_again=103 edge_held=2608 edge_merged=2170 claim_complete_same_edge=10 strb_partial=349 unmapped_read=204 unmapped_write=619 B_stall=409 R_stall=407 reset_pending=2
 
+NUM_SRC=31 NUM_TGT=8 PRIO_WIDTH=8 SRC_MODE=LELELELELELELELELELELELELELELEL ADDR_WIDTH=8 TRANSACTIONS=4000 SEED=10: PASS
+    coverage: claims_nonzero_t0=89 claims_zero=1907 sources_claimed=31 tie=41 threshold_masked=1190 complete_ok=591 complete_ignored=570 complete_bad_id=256 level_again=150 edge_held=7999 edge_merged=4288 claim_complete_same_edge=14 strb_partial=363 unmapped_read=201 unmapped_write=625 B_stall=375 R_stall=401 reset_pending=2
+
 Illegal parameters (the run must fail with the expected message):
   NUM_SRC=0: REJECTED
   NUM_SRC=32 SRC_MODE=LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL: REJECTED

@@ -11,7 +11,7 @@ All notable changes to this repository are listed here. The format follows
   claim/complete), compact register map behind `reg_bank` 0.6.0 used unchanged.
 - Self-checking testbench: parallel random AXI4-Lite masters acting as an interrupt driver,
   random level and edge sources, cycle model including the `reg_bank` access timing, counted
-  coverage items; 9 simulated configurations, 10 illegal parameter tests, 25 mutants.
+  coverage items; 10 simulated configurations, 10 illegal parameter tests, 25 mutants.
 - `scripts/vivado_irq_ctrl.py`: `synth` (`TIMING=MET` at 7.5 ns for 8 sources and 2 targets, at
   12.0 ns for 31 sources and 4 targets) and `netlist` (the testbench on the post-synthesis
   netlist of 5 configurations, in xsim).

@@ -172,7 +172,7 @@ The coverage items are counted, and the test fails if one is never reached.
 - One claim every 2 cycles across all targets (single AXI4-Lite read channel).
 - No privilege levels (`arprot`/`awprot` ignored), no preemption logic (left to the hart).
 - The arbitration is a single-cycle path from a configuration write to `best(t)` and `irq_o(t)`, and the comparison matrix grows with the square of `NUM_SRC`: 31 sources cost 4453 LUT and need a longer period than 8 sources (section 8). A faster version would need a pipelined arbitration, hence a longer latency and a different claim timing.
-- Timing and area are measured only for the two cases of section 8. The largest configuration (`NUM_SRC = 31`, `NUM_TGT = 8`, `PRIO_WIDTH = 8`) has no synthesis result: a trial run was stopped after about one hour without completing. 31 sources and 8 targets are each simulated, but not together.
+- Timing and area are measured only for the two cases of section 8. The largest configuration (`NUM_SRC = 31`, `NUM_TGT = 8`, `PRIO_WIDTH = 8`) has no synthesis result: a trial run was stopped after about one hour without completing. It is simulated at RTL level only.
 - Formal proof of the gateway and claim properties (a claimed source is never claimed again before its completion; `irq_o(t)` implies a non-zero claim) is not done; tracked in GitHub issue #11.
 
 ## 11. References
