@@ -1,6 +1,6 @@
 # timer_pwm
 
-CLINT-like timer (64-bit `mtime`, one `mtimecmp` and one software interrupt per hart) and multi-channel PWM with double-buffered period and duty cycles, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.8.0 (not released yet).
+CLINT-like timer (64-bit `mtime`, one `mtimecmp` and one software interrupt per hart) and multi-channel PWM with double-buffered period and duty cycles, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.8.0.
 
 - Specification: [`spec/SPEC.md`](spec/SPEC.md)
 - RTL: `rtl/timer_pwm_pkg.vhd`, `rtl/timer_pwm.vhd` (VHDL-2008), plus `ip/reg_bank/rtl/` (dependency)

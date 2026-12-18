@@ -3,7 +3,7 @@
 All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-18
 
 ### Added
 - `timer_pwm`: CLINT-like timer (64-bit `mtime` with prescaler, one `mtimecmp` and one
