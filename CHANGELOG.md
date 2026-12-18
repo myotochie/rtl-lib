@@ -3,6 +3,21 @@
 All notable changes to this repository are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
 
+## [Unreleased]
+
+### Added
+- `timer_pwm`: CLINT-like timer (64-bit `mtime` with prescaler, one `mtimecmp` and one
+  software interrupt per hart, 1 to 8 harts) and 1 to 8 PWM channels of 2 to 32 bits on a
+  shared counter, with double-buffered period and duty cycles and `PWM_HOLD` for grouped
+  updates; compact register map behind `reg_bank` 0.6.0 used unchanged.
+- Self-checking testbench: parallel random AXI4-Lite masters, cycle model including the
+  `reg_bank` access timing, a directed phase (RISC-V HI, LO, HI read of `mtime` across a carry
+  and the 64-bit wrap, RISC-V `mtimecmp` update with a spurious-interrupt monitor, PWM
+  waveforms measured without the model), counted coverage items; 8 simulated configurations,
+  8 illegal parameter tests, 26 mutants.
+- `scripts/vivado_timer_pwm.py` (`synth`, `netlist`) with `synth_vivado_timer_pwm.tcl` and
+  `netlist_timer_pwm.tcl`.
+
 ## [0.7.0] - 2026-12-14
 
 ### Added

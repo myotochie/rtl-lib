@@ -17,9 +17,10 @@ Nothing is merged without a written spec, a passing testbench and a results fold
 | `crc` | v0.5 | VHDL | simulated, 39 configurations (16 catalogue algorithms), 18 mutants, post-synthesis netlist check | `sim_summary.txt`, `mutation_summary.txt`, `model_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.5.0 |
 | `reg_bank` | v0.6 | VHDL | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.6.0 |
 | `irq_ctrl` | v0.7 | VHDL, on `reg_bank` | simulated, 10 configurations, 25 mutants, testbench on the post-synthesis netlist | `sim_summary.txt`, `mutation_summary.txt`, `netlist_summary.txt`, `synth_summary.txt` | 0.7.0 |
+| `timer_pwm` | v0.8 | VHDL, on `reg_bank` | simulated, 8 configurations, 26 mutants | `sim_summary.txt`, `mutation_summary.txt` | in progress |
 
 Current release: `v0.7.0` (adds `irq_ctrl`: PLIC-like interrupt controller on top of `reg_bank`, 1 to 31 level or edge sources and 1 to 8 targets, with specification, testbench, mutation check, netlist simulation and synthesis results; first IP of the library built on another one).
-Next: `timer_pwm` (CLINT-like timer); formal proofs of the FIFOs, `uart`, `crc`, `reg_bank` and `irq_ctrl`.
+In progress: `timer_pwm` (CLINT-like timer and PWM on top of `reg_bank`, synthesis pending). Next: `dma_lite`; formal proofs of the FIFOs, `uart`, `crc`, `reg_bank` and `irq_ctrl`.
 
 ## Repository layout
 
@@ -55,6 +56,8 @@ python scripts/run_sim.py reg_bank      # 10 configurations and 9 illegal parame
 python scripts/mutation_check.py reg_bank   # 25 injected bugs, all must be caught
 python scripts/run_sim.py irq_ctrl      # 10 configurations and 10 illegal parameter tests
 python scripts/mutation_check.py irq_ctrl   # 25 injected bugs, all must be caught
+python scripts/run_sim.py timer_pwm     # 8 configurations and 8 illegal parameter tests
+python scripts/mutation_check.py timer_pwm  # 26 injected bugs, all must be caught
 python scripts/lint.py                  # GHDL analysis and elaboration of every IP
 ```
 

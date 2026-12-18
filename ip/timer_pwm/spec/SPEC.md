@@ -1,6 +1,6 @@
 # timer_pwm: specification
 
-**Status:** frozen for 0.8.0 (RTL in progress)
+**Status:** frozen for 0.8.0 (synthesis results pending)
 **Version:** 0.8.0
 **Language:** VHDL-2008
 **Dependencies:** reg_bank 0.6.0
@@ -154,14 +154,14 @@ Alternatives discarded:
 
 ## 8. Target metrics
 
-Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns. Results are reported as `TIMING=MET` at a chosen period. The scripts named below are written with the RTL.
+Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023.1, one clock, I/O delays 0 ns. `python scripts/vivado_timer_pwm.py synth` runs `scripts/synth_vivado_timer_pwm.tcl` for each reported case and writes `results/synth_summary.txt`. Results are reported as `TIMING=MET` at a chosen period.
 
 | Metric | Target | Measured | Script |
 |---|---|---|---|
 | fmax | `TIMING=MET` at 5.0 ns for `NUM_HART = 1`, `NUM_PWM = 4`, `PWM_WIDTH = 16` and for the largest configuration (8, 8, 32) | not measured | `scripts/vivado_timer_pwm.py synth` |
 | Area | flip-flops about `132 + 66 * NUM_HART + 3 * PWM_WIDTH + NUM_PWM * (2 * PWM_WIDTH + 2)` plus `reg_bank` | not measured | `scripts/vivado_timer_pwm.py synth` |
-| Latency `mtime` or `mtimecmp` to `irq_timer_o` | 1 cycle | not measured | `scripts/run_sim.py timer_pwm` |
-| PWM resolution | 1 clock cycle (`PWM_PRESC = 0`) | not measured | `scripts/run_sim.py timer_pwm` |
+| Latency `mtime` or `mtimecmp` to `irq_timer_o` | 1 cycle | checked by the testbench | `scripts/run_sim.py timer_pwm` |
+| PWM resolution | 1 clock cycle (`PWM_PRESC = 0`) | checked by the testbench | `scripts/run_sim.py timer_pwm` |
 
 ## 9. Verification plan
 
@@ -186,7 +186,8 @@ Self-checking testbench `tb/timer_pwm_tb.vhd`: random AXI4-Lite write and read m
 | Generics | `NUM_HART` 1, 2, 8; `NUM_PWM` 1, 4, 8; `PWM_WIDTH` 2, 16, 32; `ADDR_WIDTH` 8 and 32; smallest and largest configurations | |
 | Illegal generics | Each elaboration failure of section 6, with its message | |
 | Testbench quality | `scripts/mutation_check.py timer_pwm`, every mutant caught | |
-| Synthesized netlist | `scripts/vivado_timer_pwm.py netlist`: this testbench on the post-synthesis netlist | |
+| Synthesized netlist | `scripts/vivado_timer_pwm.py netlist`: this testbench on the post-synthesis netlist of 5 configurations in xsim | |
+| Liveness | The directed phase fails if `pwm_wrap_o` does not come, and a global time limit fails a run that stops | |
 | Formal | Documented exception, section 10 | |
 
 The coverage items are counted, and the test fails if one is never reached.
