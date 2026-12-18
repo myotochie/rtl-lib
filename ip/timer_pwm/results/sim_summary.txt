@@ -1,0 +1,37 @@
+timer_pwm: simulation summary
+
+Command: python scripts/run_sim.py timer_pwm
+
+NUM_HART=1 NUM_PWM=4 PWM_WIDTH=16 ADDR_WIDTH=8 SEED=1: PASS
+    coverage: carry=21 wrap64=6 tick_presc0=8703 tick_presc_n=1240 presc_write=41 time_disabled=1992 mtime_write_tick=120 rise_h0=6 fall_h0=55 hilohi=24 hilohi_retry=5 msip_set_h0=4 duty0_c0=124 dutyfull_c0=479 dutymid_c0=379 period0=295 update_mid=346 update_at_wrap=27 hold=132 enable_cut=33 pol1_c0=614 measured_c0=4 strb_partial=322 write_missing=316 unmapped_read=102 unmapped_write=131 B_stall=221 R_stall=193 reset_pending=2
+
+NUM_HART=1 NUM_PWM=1 PWM_WIDTH=2 ADDR_WIDTH=8 SEED=2: PASS
+    coverage: carry=20 wrap64=5 tick_presc0=8364 tick_presc_n=951 presc_write=32 time_disabled=2837 mtime_write_tick=115 rise_h0=5 fall_h0=48 hilohi=24 hilohi_retry=5 msip_set_h0=4 duty0_c0=3246 dutyfull_c0=1967 dutymid_c0=654 period0=3216 update_mid=135 update_at_wrap=174 hold=469 enable_cut=11 pol1_c0=3274 measured_c0=4 strb_partial=337 write_missing=343 unmapped_read=90 unmapped_write=111 B_stall=173 R_stall=220 reset_pending=2
+
+NUM_HART=2 NUM_PWM=4 PWM_WIDTH=16 ADDR_WIDTH=32 SEED=3: PASS
+    coverage: carry=26 wrap64=4 tick_presc0=10332 tick_presc_n=852 presc_write=36 time_disabled=1680 mtime_write_tick=130 rise_h0=4 fall_h0=29 hilohi=24 hilohi_retry=5 msip_set_h0=6 duty0_c0=255 dutyfull_c0=67 dutymid_c0=44 period0=93 update_mid=354 update_at_wrap=11 hold=50 enable_cut=43 pol1_c0=123 measured_c0=4 strb_partial=327 write_missing=295 unmapped_read=119 unmapped_write=109 B_stall=217 R_stall=207 reset_pending=2
+
+NUM_HART=2 NUM_PWM=8 PWM_WIDTH=2 ADDR_WIDTH=8 SEED=4: PASS
+    coverage: carry=25 wrap64=9 tick_presc0=10189 tick_presc_n=1035 presc_write=33 time_disabled=2027 mtime_write_tick=116 rise_h0=5 fall_h0=27 hilohi=24 hilohi_retry=5 msip_set_h0=11 duty0_c0=3031 dutyfull_c0=2863 dutymid_c0=752 period0=4476 update_mid=156 update_at_wrap=180 hold=899 enable_cut=72 pol1_c0=2366 measured_c0=4 strb_partial=308 write_missing=266 unmapped_read=106 unmapped_write=141 B_stall=212 R_stall=203 reset_pending=2
+
+NUM_HART=8 NUM_PWM=1 PWM_WIDTH=32 ADDR_WIDTH=12 SEED=5: PASS
+    coverage: carry=31 wrap64=5 tick_presc0=8333 tick_presc_n=1724 presc_write=40 time_disabled=1953 mtime_write_tick=114 rise_h0=3 fall_h0=8 hilohi=24 hilohi_retry=5 msip_set_h0=3 duty0_c0=652 dutyfull_c0=120 dutymid_c0=272 period0=361 update_mid=335 update_at_wrap=29 hold=328 enable_cut=9 pol1_c0=447 measured_c0=4 strb_partial=329 write_missing=117 unmapped_read=90 unmapped_write=113 B_stall=181 R_stall=199 reset_pending=2
+
+NUM_HART=1 NUM_PWM=4 PWM_WIDTH=32 ADDR_WIDTH=8 SEED=6: PASS
+    coverage: carry=25 wrap64=8 tick_presc0=8575 tick_presc_n=1059 presc_write=38 time_disabled=768 mtime_write_tick=113 rise_h0=11 fall_h0=68 hilohi=24 hilohi_retry=5 msip_set_h0=5 duty0_c0=222 dutyfull_c0=93 dutymid_c0=96 period0=145 update_mid=388 update_at_wrap=13 hold=44 enable_cut=24 pol1_c0=293 measured_c0=4 strb_partial=310 write_missing=314 unmapped_read=117 unmapped_write=127 B_stall=177 R_stall=210 reset_pending=2
+
+NUM_HART=2 NUM_PWM=2 PWM_WIDTH=8 ADDR_WIDTH=9 SEED=7: PASS
+    coverage: carry=29 wrap64=8 tick_presc0=8494 tick_presc_n=1376 presc_write=42 time_disabled=1595 mtime_write_tick=116 rise_h0=3 fall_h0=33 hilohi=24 hilohi_retry=5 msip_set_h0=4 duty0_c0=1285 dutyfull_c0=414 dutymid_c0=547 period0=1018 update_mid=283 update_at_wrap=74 hold=232 enable_cut=14 pol1_c0=1266 measured_c0=4 strb_partial=350 write_missing=299 unmapped_read=95 unmapped_write=104 B_stall=188 R_stall=203 reset_pending=2
+
+NUM_HART=8 NUM_PWM=8 PWM_WIDTH=32 ADDR_WIDTH=8 TRANSACTIONS=4000 SEED=8: PASS
+    coverage: carry=40 wrap64=10 tick_presc0=13671 tick_presc_n=2543 presc_write=82 time_disabled=4497 mtime_write_tick=170 rise_h0=5 fall_h0=24 hilohi=24 hilohi_retry=5 msip_set_h0=15 duty0_c0=378 dutyfull_c0=411 dutymid_c0=245 period0=365 update_mid=838 update_at_wrap=37 hold=309 enable_cut=129 pol1_c0=423 measured_c0=4 strb_partial=638 write_missing=119 unmapped_read=202 unmapped_write=248 B_stall=413 R_stall=389 reset_pending=2
+
+Illegal parameters (the run must fail with the expected message):
+  NUM_HART=0: REJECTED
+  NUM_HART=9: REJECTED
+  NUM_PWM=0: REJECTED
+  NUM_PWM=9: REJECTED
+  PWM_WIDTH=1: REJECTED
+  PWM_WIDTH=33: REJECTED
+  ADDR_WIDTH=7: REJECTED
+  ADDR_WIDTH=33: REJECTED

@@ -1,0 +1,32 @@
+timer_pwm: mutation check
+
+Command: python scripts/mutation_check.py timer_pwm
+
+T1 time prescaler ignored: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T2 TIME_EN ignored: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T3 mtime write does not restart the prescaler: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T4 TIME_PRESC write does not restart the prescaler: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T5 prescaler counts while TIME_EN = 0: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T6 mtime write ignores the byte strobes: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T7 increment wins over the mtime write: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 3
+T8 timer comparison strict: CAUGHT: timer_pwm_tb: irq_timer_o differs from the model
+T9 timer comparison on the low halves only: CAUGHT: timer_pwm_tb: irq_timer_o differs from the model
+T10 MTIMECMP_HI merged with the low half: CAUGHT: timer_pwm_tb: irq_timer_o differs from the model
+T11 mtimecmp reset to 0: CAUGHT: timer_pwm_tb: irq_timer_o differs from the model
+T12 MSIP ignores wstrb(0): CAUGHT: timer_pwm_tb: irq_soft_o differs from the model
+T13 write with wstrb = 0000 not ignored: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 2
+T14 PWM prescaler ignored: CAUGHT: timer_pwm_tb: pwm_wrap_o differs from the model
+T15 PWM_PRESC write does not restart the prescaler: CAUGHT: timer_pwm_tb: pwm_wrap_o differs from the model
+T16 duty not double-buffered: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T17 PWM_HOLD ignored: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T18 duty compared with <=: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T19 period one count too long: CAUGHT: timer_pwm_tb: pwm_wrap_o differs from the model
+T20 polarity ignored while running: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T21 stopped output at 0 instead of the inactive level: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T22 no pwm_wrap_o: CAUGHT: timer_pwm_tb: pwm_wrap_o differs from the model
+T23 period and duty not loaded while stopped: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T24 polarities written from byte lane 0: CAUGHT: timer_pwm_tb: pwm_o differs from the model
+T25 MTIP reads MSIP: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 4
+T26 MTIME_HI reads the low half: CAUGHT: timer_pwm_tb: s_axi_rdata_o differs from the model at register 3
+
+26 of 26 mutants caught

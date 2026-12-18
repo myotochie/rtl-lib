@@ -127,6 +127,21 @@ def irq_ctrl_cfgs():
     ]
 
 
+def timer_pwm_cfgs():
+    """Harts 1, 2, 8; PWM channels 1, 4, 8; PWM widths 2, 16, 32; ADDR_WIDTH 8 to 32;
+    smallest and largest configurations (SPEC section 9)."""
+    return [
+        g(NUM_HART=1, NUM_PWM=4, PWM_WIDTH=16, ADDR_WIDTH=8),
+        g(NUM_HART=1, NUM_PWM=1, PWM_WIDTH=2, ADDR_WIDTH=8),
+        g(NUM_HART=2, NUM_PWM=4, PWM_WIDTH=16, ADDR_WIDTH=32),
+        g(NUM_HART=2, NUM_PWM=8, PWM_WIDTH=2, ADDR_WIDTH=8),
+        g(NUM_HART=8, NUM_PWM=1, PWM_WIDTH=32, ADDR_WIDTH=12),
+        g(NUM_HART=1, NUM_PWM=4, PWM_WIDTH=32, ADDR_WIDTH=8),
+        g(NUM_HART=2, NUM_PWM=2, PWM_WIDTH=8, ADDR_WIDTH=9),
+        g(NUM_HART=8, NUM_PWM=8, PWM_WIDTH=32, ADDR_WIDTH=8, TRANSACTIONS=4000),
+    ]
+
+
 # Generics of each simulated configuration (SPEC section 9 of each IP).
 CONFIGS = {
     "sync_fifo": [g(WIDTH=1, DEPTH=2), g(WIDTH=8, DEPTH=16), g(WIDTH=32, DEPTH=1024)],
@@ -139,6 +154,7 @@ CONFIGS = {
     "crc": crc_cfgs(),
     "reg_bank": reg_bank_cfgs(),
     "irq_ctrl": irq_ctrl_cfgs(),
+    "timer_pwm": timer_pwm_cfgs(),
     # 100 MHz clock: BIT_CLKS 16, 20, 33, 100, then 48 MHz and 868 (115200 baud) for realistic values.
     "uart": [
         uart_cfg(6_250_000, 8, 0, 1),
@@ -204,6 +220,16 @@ ILLEGAL = {
         (g(ADDR_WIDTH=33), "irq_ctrl: ADDR_WIDTH must be 3 to 32"),
         (g(NUM_TGT=3, ADDR_WIDTH=6), "irq_ctrl: ADDR_WIDTH too small for the register map"),
     ],
+    "timer_pwm": [
+        (g(NUM_HART=0), "timer_pwm: NUM_HART must be 1 to 8"),
+        (g(NUM_HART=9), "timer_pwm: NUM_HART must be 1 to 8"),
+        (g(NUM_PWM=0), "timer_pwm: NUM_PWM must be 1 to 8"),
+        (g(NUM_PWM=9), "timer_pwm: NUM_PWM must be 1 to 8"),
+        (g(PWM_WIDTH=1), "timer_pwm: PWM_WIDTH must be 2 to 32"),
+        (g(PWM_WIDTH=33), "timer_pwm: PWM_WIDTH must be 2 to 32"),
+        (g(ADDR_WIDTH=7), "timer_pwm: ADDR_WIDTH must be 8 to 32"),
+        (g(ADDR_WIDTH=33), "timer_pwm: ADDR_WIDTH must be 8 to 32"),
+    ],
     "uart": [
         (g(BAUD=50_000_000), "uart: BIT_CLKS (CLK_FREQ_HZ / BAUD) must be 16 to 65535"),
         (g(BAUD=1), "uart: BIT_CLKS (CLK_FREQ_HZ / BAUD) must be 16 to 65535"),
@@ -263,7 +289,7 @@ def main() -> int:
     ok_all = True
 
     for index, gen in enumerate(CONFIGS[ip]):
-        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc", "reg_bank", "irq_ctrl") else gen
+        gen = dict(gen, SEED=index + 1) if ip in ("async_fifo", "uart", "crc", "reg_bank", "irq_ctrl", "timer_pwm") else gen
         res = run(sim_cmd(work, tb_unit, gen), ROOT)
         out = res.stdout + res.stderr
         passed = res.returncode == 0 and "TEST PASSED" in out

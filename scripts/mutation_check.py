@@ -74,6 +74,86 @@ MUTANTS = {
             "",
         ),
     },
+    "timer_pwm": {
+        'T1 time prescaler ignored': (
+            "timer_pwm.vhd", "t_tick := time_en_q = '1' and tcnt_q = tpresc_q;",
+            "t_tick := time_en_q = '1';"),
+        'T2 TIME_EN ignored': (
+            "timer_pwm.vhd", "t_tick := time_en_q = '1' and tcnt_q = tpresc_q;",
+            't_tick := tcnt_q = tpresc_q;'),
+        'T3 mtime write does not restart the prescaler': (
+            "timer_pwm.vhd", "if mt_wr or wr(REG_TIME_PRESC) = '1' or t_tick then",
+            "if wr(REG_TIME_PRESC) = '1' or t_tick then"),
+        'T4 TIME_PRESC write does not restart the prescaler': (
+            "timer_pwm.vhd", "if mt_wr or wr(REG_TIME_PRESC) = '1' or t_tick then",
+            'if mt_wr or t_tick then'),
+        'T5 prescaler counts while TIME_EN = 0': (
+            "timer_pwm.vhd", "        elsif time_en_q = '1' then\n          tcnt_q <= tcnt_q + 1;",
+            '        else\n          tcnt_q <= tcnt_q + 1;'),
+        'T6 mtime write ignores the byte strobes': (
+            "timer_pwm.vhd", 'mtime_q(31 downto 0) <= unsigned(merge(std_logic_vector(mtime_q(31 downto 0)), rb_wdata, rb_wstrb));',
+            'mtime_q(31 downto 0) <= unsigned(rb_wdata);'),
+        'T7 increment wins over the mtime write': (
+            "timer_pwm.vhd", "        elsif wr(REG_MTIME_HI) = '1' then",
+            "        elsif wr(REG_MTIME_HI) = '1' and not t_tick then"),
+        'T8 timer comparison strict': (
+            "timer_pwm.vhd", 'if mtime_q >= cmp_q(h) then',
+            'if mtime_q > cmp_q(h) then'),
+        'T9 timer comparison on the low halves only': (
+            "timer_pwm.vhd", 'if mtime_q >= cmp_q(h) then',
+            'if mtime_q(31 downto 0) >= cmp_q(h)(31 downto 0) then'),
+        'T10 MTIMECMP_HI merged with the low half': (
+            "timer_pwm.vhd", 'cmp_q(h)(63 downto 32) <= unsigned(merge(std_logic_vector(cmp_q(h)(63 downto 32))',
+            'cmp_q(h)(63 downto 32) <= unsigned(merge(std_logic_vector(cmp_q(h)(31 downto 0))'),
+        'T11 mtimecmp reset to 0': (
+            "timer_pwm.vhd", "          cmp_q     <= (others => (others => '1'));",
+            "          cmp_q     <= (others => (others => '0'));"),
+        'T12 MSIP ignores wstrb(0)': (
+            "timer_pwm.vhd", "if wr(REG_MSIP0 + h) = '1' and rb_wstrb(0) = '1' then",
+            "if wr(REG_MSIP0 + h) = '1' then"),
+        'T13 write with wstrb = 0000 not ignored': (
+            "timer_pwm.vhd", 'if rb_wstrb = "0000" then',
+            'if false then'),
+        'T14 PWM prescaler ignored': (
+            "timer_pwm.vhd", 'p_tick := pcnt_q = ppresc_q;',
+            'p_tick := true;'),
+        'T15 PWM_PRESC write does not restart the prescaler': (
+            "timer_pwm.vhd", "if wr(REG_PWM_PRESC) = '1' or p_tick then",
+            'if p_tick then'),
+        'T16 duty not double-buffered': (
+            "timer_pwm.vhd", 'if cnt_q < act_q(c) then',
+            'if cnt_q < duty_q(c) then'),
+        'T17 PWM_HOLD ignored': (
+            "timer_pwm.vhd", "if hold_q = '0' then",
+            'if true then'),
+        'T18 duty compared with <=': (
+            "timer_pwm.vhd", 'if cnt_q < act_q(c) then',
+            'if cnt_q <= act_q(c) then'),
+        'T19 period one count too long': (
+            "timer_pwm.vhd", 'wrap   := p_tick and cnt_q = per_q;',
+            'wrap   := p_tick and cnt_q = per_q + 1;'),
+        'T20 polarity ignored while running': (
+            "timer_pwm.vhd", 'pwm_q(c) <= not pol_q(c);',
+            "pwm_q(c) <= '1';"),
+        'T21 stopped output at 0 instead of the inactive level': (
+            "timer_pwm.vhd", 'pwm_q  <= pol_q;',
+            "pwm_q  <= (others => '0');"),
+        'T22 no pwm_wrap_o': (
+            "timer_pwm.vhd", "if wrap then wrap_q <= '1'; else wrap_q <= '0'; end if;",
+            "wrap_q <= '0';"),
+        'T23 period and duty not loaded while stopped': (
+            "timer_pwm.vhd", '          per_q  <= period_q;\n          act_q  <= duty_q;\n',
+            ''),
+        'T24 polarities written from byte lane 0': (
+            "timer_pwm.vhd", "if rb_wstrb(1) = '1' then",
+            "if rb_wstrb(0) = '1' then"),
+        'T25 MTIP reads MSIP': (
+            "timer_pwm.vhd", 'v(32 * REG_MTIP + NUM_HART - 1 downto 32 * REG_MTIP) := mtip_q;',
+            'v(32 * REG_MTIP + NUM_HART - 1 downto 32 * REG_MTIP) := msip_q;'),
+        'T26 MTIME_HI reads the low half': (
+            "timer_pwm.vhd", 'v(32 * REG_MTIME_HI + 31 downto 32 * REG_MTIME_HI) := std_logic_vector(mtime_q(63 downto 32));',
+            'v(32 * REG_MTIME_HI + 31 downto 32 * REG_MTIME_HI) := std_logic_vector(mtime_q(31 downto 0));'),
+    },
     "irq_ctrl": {
         "I1 claim does not clear pending": (
             "irq_ctrl.vhd", "pend_d := set_v or (pending_q and not claim_v);", "pend_d := set_v or pending_q;"),
@@ -399,6 +479,11 @@ GENERICS = {
         ["NUM_SRC=16", "NUM_TGT=4", "PRIO_WIDTH=8", "SRC_MODE=LLLLEEEELLLLEEEE", "ADDR_WIDTH=8", "SEED=6"],
         ["NUM_SRC=31", "NUM_TGT=2", "PRIO_WIDTH=2", "SRC_MODE=" + "LE" * 15 + "L", "ADDR_WIDTH=7", "SEED=3",
          "TRANSACTIONS=3000"],
+    ],
+    "timer_pwm": [
+        ["NUM_HART=1", "NUM_PWM=4", "PWM_WIDTH=16", "ADDR_WIDTH=8", "SEED=1", "TRANSACTIONS=800"],
+        ["NUM_HART=2", "NUM_PWM=8", "PWM_WIDTH=2", "ADDR_WIDTH=8", "SEED=4", "TRANSACTIONS=800"],
+        ["NUM_HART=8", "NUM_PWM=8", "PWM_WIDTH=32", "ADDR_WIDTH=8", "SEED=8", "TRANSACTIONS=1500"],
     ],
     "reg_bank": [
         ["ADDR_WIDTH=8", "NUM_REGS=4", "REG_ACCESS=WRCW",
