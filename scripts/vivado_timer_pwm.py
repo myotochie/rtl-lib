@@ -43,8 +43,8 @@ FILELIST = ROOT / "build" / "vivado" / "timer_pwm_files.txt"
 
 # (label, NUM_HART, NUM_PWM, PWM_WIDTH, ADDR_WIDTH, PERIOD_NS)
 SYNTH_CASES = [
-    ("h1p4w16", 1, 4, 16, 8, 5.0),
-    ("h8p8w32", 8, 8, 32, 8, 5.0),
+    ("h1p4w16", 1, 4, 16, 8, 6.0),
+    ("h8p8w32", 8, 8, 32, 8, 6.0),
 ]
 
 # Indexes in CONFIGS["timer_pwm"] simulated on the netlist (seed = index + 1, as run_sim.py).

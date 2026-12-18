@@ -1,0 +1,19 @@
+timer_pwm: synthesis summary
+
+Part xc7z010clg400-1, Vivado 2023.1, out of context, one clock clk_i, I/O delays 0 ns,
+ADDR_WIDTH 8. The numbers include reg_bank (the AXI4-Lite front end).
+One run per line, raw reports in build/vivado/<tag>/.
+Command (from the repository root, in cmd after settings64.bat):
+  python scripts/vivado_timer_pwm.py synth
+which writes build/vivado/timer_pwm_files.txt and runs, for each line:
+  vivado -mode batch -nolog -nojournal -source scripts/synth_vivado_timer_pwm.tcl -tclargs build/vivado/timer_pwm_files.txt <LABEL> <NUM_HART> <NUM_PWM> <PWM_WIDTH> <ADDR_WIDTH> <PERIOD_NS>
+
+RESULT timer_pwm_h1p4w16_6.0ns: NUM_HART=1 NUM_PWM=4 PWM_WIDTH=16 LUT=315 FF=545 BRAM=0 DSP=0 TIMING=MET at 183.0 MHz (WNS 0.535 ns at 6.0 ns), WHS_reg=0.158 ns (part xc7z010clg400-1, Vivado 2023.1)
+RESULT timer_pwm_h8p8w32_6.0ns: NUM_HART=8 NUM_PWM=8 PWM_WIDTH=32 LUT=909 FF=1472 BRAM=0 DSP=0 TIMING=MET at 178.7 MHz (WNS 0.403 ns at 6.0 ns), WHS_reg=0.113 ns (part xc7z010clg400-1, Vivado 2023.1)
+
+Notes:
+- WHS_reg is the hold slack between registers. The hold slack of the ports is an artifact
+  of the out-of-context flow (I/O delays of 0 ns).
+- Results are valid for these tags only; placement is not monotonic with the period.
+- The synthesized netlist is simulated with the RTL testbench by
+  scripts/vivado_timer_pwm.py netlist (results/netlist_summary.txt).
