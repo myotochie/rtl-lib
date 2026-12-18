@@ -15,8 +15,9 @@ All notable changes to this repository are listed here. The format follows
   and the 64-bit wrap, RISC-V `mtimecmp` update with a spurious-interrupt monitor, PWM
   waveforms measured without the model), counted coverage items; 8 simulated configurations,
   8 illegal parameter tests, 26 mutants.
-- `scripts/vivado_timer_pwm.py` (`synth`, `netlist`) with `synth_vivado_timer_pwm.tcl` and
-  `netlist_timer_pwm.tcl`.
+- `scripts/vivado_timer_pwm.py`: `synth` (`TIMING=MET` at 6.0 ns for 1 hart, 4 channels, 16 bits
+  and for 8 harts, 8 channels, 32 bits) and `netlist` (the testbench on the post-synthesis
+  netlist of 5 configurations, in xsim).
 
 ## [0.7.0] - 2026-12-14
 

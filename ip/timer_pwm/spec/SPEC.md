@@ -1,6 +1,6 @@
 # timer_pwm: specification
 
-**Status:** frozen for 0.8.0 (synthesis results pending)
+**Status:** frozen for 0.8.0
 **Version:** 0.8.0
 **Language:** VHDL-2008
 **Dependencies:** reg_bank 0.6.0
@@ -137,7 +137,7 @@ Coherent update of several channels, or of the period and the duty cycles, while
 ## 7. Architecture
 
 - `reg_bank` (unchanged) as the AXI front end, all registers `R`: `timer_pwm` stores the implemented bits only and implements writes from `wr_o`, `wr_data_o` and `wr_strb_o`. Missing bits are constant 0.
-- Time base: a 16-bit prescaler and a 64-bit counter with a single-cycle carry chain.
+- Time base: a 16-bit prescaler and a 64-bit counter with a single-cycle carry chain. This carry chain (15 `CARRY4`) is the critical path in every configuration: the first target of 5.0 ns was met for (1, 4, 16) with little margin and not for (8, 8, 32), so section 8 reports 6.0 ns.
 - One 64-bit unsigned comparator per hart, with its result registered: the comparison starts from registers and ends in a register, and is not in series with the counter increment or with the bus.
 - PWM: one prescaler, one counter, one equality comparator for the wrap, and per channel a duty register, an active duty register and a magnitude comparator with a registered output.
 
@@ -158,8 +158,8 @@ Out-of-context synthesis and implementation, part `xc7z010clg400-1`, Vivado 2023
 
 | Metric | Target | Measured | Script |
 |---|---|---|---|
-| fmax | `TIMING=MET` at 5.0 ns for `NUM_HART = 1`, `NUM_PWM = 4`, `PWM_WIDTH = 16` and for the largest configuration (8, 8, 32) | not measured | `scripts/vivado_timer_pwm.py synth` |
-| Area | flip-flops about `132 + 66 * NUM_HART + 3 * PWM_WIDTH + NUM_PWM * (2 * PWM_WIDTH + 2)` plus `reg_bank` | not measured | `scripts/vivado_timer_pwm.py synth` |
+| fmax | `TIMING=MET` at 6.0 ns for `NUM_HART = 1`, `NUM_PWM = 4`, `PWM_WIDTH = 16` and for the largest configuration (8, 8, 32) | MET at 6.0 ns for both (WNS 0.535 ns and 0.403 ns) | `scripts/vivado_timer_pwm.py synth` |
+| Area | flip-flops about `132 + 66 * NUM_HART + 3 * PWM_WIDTH + NUM_PWM * (2 * PWM_WIDTH + 2)` plus `reg_bank` | 315 LUT, 545 FF (1, 4, 16); 909 LUT, 1472 FF (8, 8, 32); no BRAM, no DSP | `scripts/vivado_timer_pwm.py synth` |
 | Latency `mtime` or `mtimecmp` to `irq_timer_o` | 1 cycle | checked by the testbench | `scripts/run_sim.py timer_pwm` |
 | PWM resolution | 1 clock cycle (`PWM_PRESC = 0`) | checked by the testbench | `scripts/run_sim.py timer_pwm` |
 
@@ -202,6 +202,7 @@ The coverage items are counted, and the test fails if one is never reached.
 - PWM: one frequency for all the channels of an instance, edge-aligned only, no dead time, no fault input.
 - `pwm_o` is 0 during and after reset, until `PWM_POL` is written. A load that is active low needs an external pull or gate for that time.
 - Clearing `PWM_EN` cuts the current pulse. For a clean stop, software sets the duty cycles to 0, waits for a wrap, then clears `PWM_EN`.
+- The 64-bit increment of `mtime` in one cycle limits the clock to about 6 ns on `xc7z010clg400-1` (section 7), whatever the generics. A faster version would split the counter in two halves with a registered carry, which delays the high half by one cycle and needs a rule for reads and for the comparison during that cycle.
 - Formal proof (`cnt <= per`, outputs constant for duty 0 and for duty above the period, `tcnt <= TIME_PRESC`) is not planned for 0.8.0; a GitHub issue is opened before the release.
 
 ## 11. References

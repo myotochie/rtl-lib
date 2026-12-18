@@ -1,6 +1,6 @@
 # timer_pwm
 
-CLINT-like timer (64-bit `mtime`, one `mtimecmp` and one software interrupt per hart) and multi-channel PWM with double-buffered period and duty cycles, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.8.0 (in progress: synthesis results pending).
+CLINT-like timer (64-bit `mtime`, one `mtimecmp` and one software interrupt per hart) and multi-channel PWM with double-buffered period and duty cycles, behind an AXI4-Lite slave. Built on `reg_bank` 0.6.0, used unchanged. Version 0.8.0 (not released yet).
 
 - Specification: [`spec/SPEC.md`](spec/SPEC.md)
 - RTL: `rtl/timer_pwm_pkg.vhd`, `rtl/timer_pwm.vhd` (VHDL-2008), plus `ip/reg_bank/rtl/` (dependency)
@@ -41,4 +41,4 @@ python scripts/vivado_timer_pwm.py netlist   # results/netlist_summary.txt
 
 ## Status
 
-Simulation: 8 configurations and 8 illegal values (`results/sim_summary.txt`). Mutation check: 26 of 26 caught (`results/mutation_summary.txt`). Synthesis and post-synthesis netlist: not run yet. Formal: not yet (SPEC section 10).
+Simulation: 8 configurations and 8 illegal values (`results/sim_summary.txt`). Mutation check: 26 of 26 caught (`results/mutation_summary.txt`). Post-synthesis netlist: the testbench passes on 5 configurations (`results/netlist_summary.txt`). Synthesis on `xc7z010clg400-1` (`results/synth_summary.txt`): `TIMING=MET` at 6.0 ns for 1 hart, 4 channels, 16 bits (315 LUT, 545 FF) and for 8 harts, 8 channels, 32 bits (909 LUT, 1472 FF). Formal: not yet (SPEC section 10).
