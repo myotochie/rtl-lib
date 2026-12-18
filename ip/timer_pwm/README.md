@@ -41,4 +41,4 @@ python scripts/vivado_timer_pwm.py netlist   # results/netlist_summary.txt
 
 ## Status
 
-Simulation: 8 configurations and 8 illegal values (`results/sim_summary.txt`). Mutation check: 26 of 26 caught (`results/mutation_summary.txt`). Post-synthesis netlist: the testbench passes on 5 configurations (`results/netlist_summary.txt`). Synthesis on `xc7z010clg400-1` (`results/synth_summary.txt`): `TIMING=MET` at 6.0 ns for 1 hart, 4 channels, 16 bits (315 LUT, 545 FF) and for 8 harts, 8 channels, 32 bits (909 LUT, 1472 FF). Formal: not yet (SPEC section 10).
+Simulation: 8 configurations and 8 illegal values (`results/sim_summary.txt`). Mutation check: 26 of 26 caught (`results/mutation_summary.txt`). Post-synthesis netlist: the testbench passes on 5 configurations (`results/netlist_summary.txt`). Synthesis on `xc7z010clg400-1` (`results/synth_summary.txt`): `TIMING=MET` at 6.0 ns for 1 hart, 4 channels, 16 bits (315 LUT, 545 FF) and for 8 harts, 8 channels, 32 bits (909 LUT, 1472 FF). Formal: not yet (SPEC section 10, issue #12).

@@ -203,7 +203,7 @@ The coverage items are counted, and the test fails if one is never reached.
 - `pwm_o` is 0 during and after reset, until `PWM_POL` is written. A load that is active low needs an external pull or gate for that time.
 - Clearing `PWM_EN` cuts the current pulse. For a clean stop, software sets the duty cycles to 0, waits for a wrap, then clears `PWM_EN`.
 - The 64-bit increment of `mtime` in one cycle limits the clock to about 6 ns on `xc7z010clg400-1` (section 7), whatever the generics. A faster version would split the counter in two halves with a registered carry, which delays the high half by one cycle and needs a rule for reads and for the comparison during that cycle.
-- Formal proof (`cnt <= per`, outputs constant for duty 0 and for duty above the period, `tcnt <= TIME_PRESC`) is not planned for 0.8.0; a GitHub issue is opened before the release.
+- Formal proof (`cnt <= per`, outputs constant for duty 0 and for duty above the period, `tcnt <= TIME_PRESC`) is not done; tracked in GitHub issue #12.
 
 ## 11. References
 
